@@ -1,0 +1,14 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="112" fill="#06110D"/>
+  <circle cx="257" cy="172" r="184" fill="#123C2C" opacity=".72"/>
+  <circle cx="382" cy="354" r="150" fill="#0B241B" opacity=".9"/>
+  <rect x="122" y="113" width="268" height="218" rx="38" fill="#102D22" stroke="#F2FFF8" stroke-width="14"/>
+  <rect x="142" y="133" width="228" height="178" rx="22" fill="#123C2C" stroke="#06110D" stroke-width="8"/>
+  <path d="M154 159H343" stroke="#7EF0BD" stroke-width="15" stroke-linecap="round"/>
+  <path d="M154 198H292" stroke="#7EF0BD" stroke-width="15" stroke-linecap="round"/>
+  <path d="M154 237H247" stroke="#7EF0BD" stroke-width="15" stroke-linecap="round"/>
+  <path d="M92 289H237C251 289 258 280 265 262C272 244 282 243 288 262L295 284C303 311 322 308 330 280L344 231C351 207 371 208 377 232L388 278C395 305 414 300 419 273L427 229C432 199 454 199 459 230L466 277C469 295 477 304 493 304H508" stroke="#7EF0BD" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M184 306V332M216 306V344M248 306V328M304 306V343M336 306V330M384 306V346M430 306V333" stroke="#7EF0BD" stroke-width="7" stroke-linecap="round"/>
+  <text x="256" y="408" text-anchor="middle" fill="#7EF0BD" font-family="Inter, Arial, sans-serif" font-size="54" font-weight="900" letter-spacing="4">SUBTITLE</text>
+  <text x="256" y="459" text-anchor="middle" fill="#BFFFE1" font-family="Inter, Arial, sans-serif" font-size="36" font-weight="500" letter-spacing="13">STUDIO</text>
+</svg>

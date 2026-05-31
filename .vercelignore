@@ -1,0 +1,12 @@
+.env
+data
+uploads
+downloads
+node_modules
+release
+release-build*
+release-fresh
+server-live.log
+server-error.log
+*.log
+public/app-logo-source.png

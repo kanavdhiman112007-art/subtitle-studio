@@ -1,0 +1,2401 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Subtitle Studio – Premiere Pro panel
+   Design system: Google Stitch output — neutral dark, neon teal accent.
+   Tokens sourced from DESIGN.md (stitch_subtitle_studio_workflow_tool v3).
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ── Surfaces (Stitch Material You dark spectrum) ── */
+  --bg-base:        #131313;
+  --bg-tint:        rgba(19, 19, 19, .96);
+  --surface-1:      #1e1e1e;   /* card bg */
+  --surface-2:      #252525;   /* elevated / hover */
+  --surface-3:      rgba(255, 255, 255, .04);
+
+  --line:           #2a2a2a;   /* subtle dividers */
+  --line-strong:    #333333;   /* structural borders */
+
+  /* ── Typography ── */
+  --text:           #e5e2e1;
+  --text-dim:       #b0acab;
+  --muted:          #6b6b6b;
+  --eyebrow:        #00d4aa;
+
+  /* ── Accent — neon teal ── */
+  --accent:         #46f1c5;
+  --accent-strong:  #00d4aa;
+  --accent-soft:    rgba(0, 212, 170, .12);
+  --accent-glow:    rgba(0, 212, 170, .28);
+
+  /* ── Semantic ── */
+  --danger:         #ffb4ab;
+  --danger-soft:    rgba(255, 90, 90, .14);
+
+  /* ── Shape — crisp tool aesthetic ── */
+  --radius-sm:      4px;
+  --radius:         8px;
+  --radius-lg:      10px;
+
+  /* ── Depth — tonal not heavy ── */
+  --shadow-1:       0 1px 4px rgba(0, 0, 0, .5);
+  --shadow-2:       0 4px 16px rgba(0, 0, 0, .7);
+  --glow-accent:    0 0 0 1px rgba(0, 212, 170, .2), 0 4px 14px rgba(0, 212, 170, .1);
+
+  /* ── Fonts — Inter only, tight density ── */
+  --font-body:      Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --font-head:      Inter, -apple-system, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+/* `.outputCard` and `.progress` use display: grid below, which beats the
+   UA's `[hidden] { display: none }`. Make the attribute win via specificity. */
+.outputCard[hidden],
+.progress[hidden],
+.collapseBody[hidden],
+.dropdownMenu[hidden],
+.outputMeta[hidden],
+.undoBar[hidden],
+.field[hidden] { display: none; }
+
+/* Panels use display:flex — [hidden] has equal specificity and would lose.
+   Force display:none with !important so tab switching actually works. */
+.panel[hidden],
+.panelInactive { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  /* Force dark color-scheme so any remaining native UI (scrollbars, native
+     dropdowns if shown) renders in a dark style instead of white. */
+  color-scheme: dark;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-base);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* ── Topbar ───────────────────────────────────────────────── */
+.topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--surface-1);
+}
+
+.brand { display: flex; align-items: center; gap: 10px; }
+
+.brand .logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  object-fit: contain;
+}
+
+.brand h1 {
+  margin: 0 0 1px;
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--text);
+}
+
+.brand p {
+  margin: 0;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+/* ── Icon button ─────────────────────────────────────────── */
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-3);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.iconBtn:hover {
+  border-color: var(--accent-glow);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.iconBtn.ghost {
+  width: 24px; height: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.iconBtn.ghost:hover { color: var(--accent); background: var(--accent-soft); }
+.iconBtn .material-symbols-outlined { font-size: 18px; }
+
+/* ── Main panel ──────────────────────────────────────────── */
+.panel {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Custom scrollbar */
+.panel::-webkit-scrollbar { width: 8px; }
+.panel::-webkit-scrollbar-track { background: transparent; }
+.panel::-webkit-scrollbar-thumb {
+  background: rgba(132, 149, 136, .25);
+  border-radius: 4px;
+}
+.panel::-webkit-scrollbar-thumb:hover { background: rgba(132, 149, 136, .45); }
+
+/* ── Card ────────────────────────────────────────────────── */
+.card {
+  position: relative;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-1);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -2px 0 10px;
+}
+
+.kicker {
+  font-family: var(--font-head);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* ── Sequence card ───────────────────────────────────────── */
+.sequenceCard h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-head);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seqMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.metaChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+}
+.metaChip .material-symbols-outlined { font-size: 14px; color: var(--accent); }
+.metaChip strong { font-weight: 700; color: var(--text); }
+
+.seqEmpty {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 14px 0 6px;
+  color: var(--muted);
+}
+.seqEmpty .material-symbols-outlined {
+  font-size: 32px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  opacity: .7;
+}
+.seqEmpty strong {
+  font-family: var(--font-head);
+  font-size: 13px;
+  color: var(--text-dim);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.seqEmpty p {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.seqEmpty em { font-style: normal; color: var(--accent); font-weight: 600; }
+
+/* Skeleton */
+.seqSkeleton { display: grid; gap: 8px; padding: 2px 0; }
+.skel {
+  background: linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.10), rgba(255,255,255,.04));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 6px;
+}
+.skel-line.lg { height: 18px; width: 70%; }
+.skel-row { display: flex; gap: 6px; }
+.skel-pill { height: 22px; width: 78px; border-radius: 999px; }
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Card state visibility */
+body.state-loading .seqContent  { display: none; }
+body.state-loading .seqEmpty    { display: none; }
+body.state-loading .seqSkeleton { display: grid; }
+
+body.state-empty .seqContent    { display: none; }
+body.state-empty .seqSkeleton   { display: none; }
+body.state-empty .seqEmpty      { display: grid; }
+
+body.state-ready .seqEmpty      { display: none; }
+body.state-ready .seqSkeleton   { display: none; }
+body.state-ready .seqContent    { display: block; }
+
+/* ── Form fields ─────────────────────────────────────────── */
+.field { display: grid; gap: 5px; margin-bottom: 10px; }
+.field:last-child { margin-bottom: 0; }
+
+.fieldLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+  letter-spacing: 0;
+}
+
+.select {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  height: 34px;
+  padding: 0 30px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2300e38f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>") no-repeat right 10px center / 12px,
+    var(--surface-3);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color .15s;
+}
+.select:hover { border-color: var(--line-strong); }
+.select:focus {
+  outline: none;
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 2px rgba(0, 212, 170, .15);
+}
+
+.fieldRow { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+  cursor: pointer;
+  user-select: none;
+  transition: color .15s ease;
+}
+.toggle:hover { color: var(--text); }
+.toggle input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 30px;
+  height: 17px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid var(--line);
+  position: relative;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.toggle input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: transform .18s, background .18s;
+}
+.toggle input[type="checkbox"]:checked {
+  background: var(--accent-soft);
+  border-color: var(--accent-strong);
+}
+.toggle input[type="checkbox"]:checked::after {
+  transform: translateX(13px);
+  background: var(--accent);
+}
+
+/* ── Primary button — solid teal fill (Stitch spec) ─────── */
+.primaryBtn {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--accent-strong);
+  color: #001a13;
+  font: inherit;
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: background .15s ease, transform .15s ease, box-shadow .15s ease;
+  box-shadow: 0 2px 8px rgba(0, 212, 170, .25);
+}
+.primaryBtn:hover:not(:disabled) {
+  background: var(--accent);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0, 212, 170, .35);
+}
+.primaryBtn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 1px 4px rgba(0, 212, 170, .2);
+}
+.primaryBtn:disabled {
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.primaryBtn .material-symbols-outlined { font-size: 18px; }
+.primaryLabel { text-align: left; }
+.primaryHint {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: rgba(0, 26, 19, .55);
+  text-transform: uppercase;
+}
+.primaryBtn:disabled .primaryHint { color: var(--muted); }
+.primaryBtn:not(:disabled) .primaryHint { display: none; }
+
+.primaryBtn.compact {
+  padding: 9px 14px;
+  font-size: 12px;
+  grid-template-columns: auto 1fr;
+}
+.primaryBtn.compact .primaryHint { display: none; }
+
+/* ── Secondary button ────────────────────────────────────── */
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 13px;
+  min-height: 32px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
+}
+.secondaryBtn:hover {
+  border-color: var(--accent-strong);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.secondaryBtn .material-symbols-outlined { font-size: 16px; }
+
+/* ── Progress ────────────────────────────────────────────── */
+.progress {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+}
+.progressBar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .08);
+  overflow: hidden;
+}
+.progressFill {
+  height: 100%;
+  width: 0;
+  background: var(--accent-strong);
+  box-shadow: 0 0 8px var(--accent-glow);
+  transition: width .35s ease;
+}
+.progressFill.indeterminate {
+  width: 35%;
+  animation: indeterminate 1.4s ease-in-out infinite;
+}
+@keyframes indeterminate {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+.progressText {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+  letter-spacing: 0;
+}
+
+/* ── Output ──────────────────────────────────────────────── */
+.outputCard { display: grid; gap: 10px; }
+
+.srtPreview {
+  margin: 0;
+  padding: 10px 12px;
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, .35);
+  color: var(--text-dim);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.srtPreview::-webkit-scrollbar { width: 8px; }
+.srtPreview::-webkit-scrollbar-thumb {
+  background: rgba(132, 149, 136, .25);
+  border-radius: 4px;
+}
+
+.outputActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.outputActions .primaryBtn { flex: 1 1 100%; }
+.outputActions .secondaryBtn { flex: 1 1 0; }
+.outputActions .secondaryBtn.full { flex: 1 1 100%; }
+
+/* Timeline mode toggle (Caption track / Animated graphics) */
+.captionModeToggle.timelineMode {
+  flex: 1 1 100%;
+  width: 100%;
+  margin-bottom: 2px;
+}
+.captionModeToggle.timelineMode .capModeBtn {
+  flex: 1;
+  padding: 5px 10px;
+  font-size: 11px;
+}
+
+/* Timeline action row: track picker + Add-to-timeline button */
+.timelineRow {
+  display: flex;
+  gap: 6px;
+  flex: 1 1 100%;
+  width: 100%;
+  align-items: stretch;
+}
+.timelineRow[hidden] { display: none; }
+.timelineRow .dropdown.compact { flex: 1 1 0; min-width: 0; }
+.timelineRow .dropdown.compact .dropdownBtn {
+  padding: 8px 10px;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.timelineRow .primaryBtn.compact { flex: 1 1 0; }
+
+/* ── Micro-toggle (compact inline checkbox + label) ──────── */
+.microToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+.microToggle input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: rgba(0,0,0,.3);
+  position: relative;
+  cursor: pointer;
+}
+.microToggle input[type="checkbox"]:checked {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+.microToggle input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 4px;
+  height: 8px;
+  border: solid #07120c;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.microToggle:hover { color: var(--text-dim); }
+
+/* ── Hinglish paste-back (trigger button + modal) ────────── */
+.hinglishPastebackTrigger {
+  margin-top: 8px;
+  width: 100%;
+  justify-content: center;
+}
+
+/* ── Generic modal (backdrop + card) ─────────────────────── */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: ssModalFadeIn 0.15s ease-out;
+}
+.modalBackdrop[hidden] { display: none !important; }
+@keyframes ssModalFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.modalCard {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  animation: ssModalSlideIn 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+@keyframes ssModalSlideIn {
+  from { transform: translateY(8px) scale(0.98); opacity: 0; }
+  to   { transform: translateY(0)    scale(1);    opacity: 1; }
+}
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.modalHeader strong {
+  font-size: 13px;
+  color: var(--text);
+}
+.modalBody {
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.modalHint {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.modalHint code {
+  font-family: ui-monospace, "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  background: rgba(0,0,0,.3);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.modalBody .settingsTextarea {
+  min-height: 140px;
+  resize: vertical;
+}
+.modalFooter {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.modalFooter .secondaryBtn,
+.modalFooter .primaryBtn { flex: 1 1 0; }
+
+/* ── Full-property editor (Edit selected sub-tab) ────────── */
+.propEditorCard { margin-top: 10px; }
+.propEditorHint {
+  margin: 0 0 8px 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+.propEditorList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Scroll affordance — the editor can have 20+ rows on AEJuice-style
+     MOGRTs. Cap visible height and let the list scroll inside its card.
+     We also add a subtle inner shadow at top/bottom that only shows when
+     there's content scrolled out of view, so users can see at a glance
+     there's more below. */
+  max-height: 60vh;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Soft fade hint at the bottom edge so it doesn't look like the list ends
+     at the last visible row. */
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 14px), transparent 100%);
+  padding-bottom: 10px;
+  /* Show "scroll" cursor hint on hover when content actually overflows.
+     This is rendered via the .propEditorScrollable modifier added by JS
+     when overflow is detected (see styles-tab.js). */
+}
+.propEditorList::-webkit-scrollbar { width: 8px; }
+.propEditorList::-webkit-scrollbar-track { background: transparent; }
+.propEditorList::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,.06);
+  border-radius: 4px;
+  transition: background .2s;
+}
+.propEditorList:hover::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); }
+.propEditorList::-webkit-scrollbar-thumb:hover { background: var(--accent-strong); }
+
+/* Group section headers (Text & font, Transform, Color, Animation, …) */
+.propGroupHeader {
+  font-size: 10.5px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 6px 0 -2px;
+  padding: 0 2px;
+  font-weight: 600;
+  border-left: 2px solid var(--accent-strong);
+  padding-left: 8px;
+}
+.propGroupHeader:first-child { margin-top: 0; }
+.propRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, .15);
+}
+.propRow.readonly { opacity: 0.55; }
+.propRowLabel {
+  font-size: 11.5px;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.propRowLabel .propKindBadge {
+  display: inline-block;
+  font-size: 9.5px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(255,255,255,.06);
+  color: var(--muted);
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.propRowControl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.propRowControl input[type="text"],
+.propRowControl input[type="number"],
+.propRowControl textarea {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: rgba(0,0,0,.3);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+.propRowControl input:focus,
+.propRowControl textarea:focus { border-color: var(--accent-strong); }
+.propRowControl textarea {
+  resize: vertical;
+  min-height: 28px;
+  max-height: 120px;
+  font-family: ui-monospace, "JetBrains Mono", Consolas, monospace;
+}
+.propRowControl .propRowApply {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  color: var(--accent-strong);
+  cursor: pointer;
+  padding: 4px 6px;
+  font-size: 11px;
+}
+.propRowControl .propRowApply:hover { background: var(--accent-soft); }
+.propRowControl .propRowApply:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+.propRowControl input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 28px;
+  height: 16px;
+  border-radius: 9px;
+  background: rgba(0,0,0,.4);
+  border: 1px solid var(--line-strong);
+  position: relative;
+  cursor: pointer;
+  transition: background .15s;
+  flex: 0 0 auto;
+}
+.propRowControl input[type="checkbox"]:checked { background: var(--accent-strong); }
+.propRowControl input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  left: 2px; top: 1px;
+  width: 11px; height: 11px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform .15s;
+}
+.propRowControl input[type="checkbox"]:checked::after { transform: translateX(11px); }
+.propRowControl .colorSwatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  border: 1px solid var(--line-strong);
+  flex: 0 0 auto;
+}
+/* Native color picker used for RGBA font colors (Hello_BOX fontFillColor /
+   fontStrokeColor). Sized like the rest of the controls. */
+.propRowControl .propColorPicker {
+  width: 32px;
+  height: 22px;
+  padding: 0;
+  border-radius: 3px;
+  border: 1px solid var(--line-strong);
+  background: rgba(0,0,0,.3);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.propRowControl .propColorPicker::-webkit-color-swatch-wrapper { padding: 2px; }
+.propRowControl .propColorPicker::-webkit-color-swatch { border-radius: 2px; border: none; }
+.propRowControl .propAlphaInput {
+  width: 56px;
+  flex: 0 0 auto;
+}
+
+/* Composer-style icon-button toggle (Bold / Italic / All Caps / Small Caps /
+   Underline / Strikethrough / Sub / Super). Square 28×24, styled letter
+   inside, accent background when active. */
+.propRowControl .propIconToggle {
+  width: 30px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, .35);
+  color: var(--text-dim);
+  cursor: pointer;
+  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.propRowControl .propIconToggle:hover {
+  background: rgba(255, 255, 255, .04);
+  color: var(--text);
+  border-color: var(--accent);
+}
+.propRowControl .propIconToggle.active {
+  background: rgba(56, 139, 253, 0.18);
+  color: #58a6ff;
+  border-color: #58a6ff;
+  box-shadow: 0 0 0 1px rgba(88, 166, 255, 0.25) inset;
+}
+.propRowControl .propIconToggle.active:hover {
+  background: rgba(56, 139, 253, 0.28);
+  color: #79c0ff;
+  border-color: #79c0ff;
+}
+.propRowControl .propIconToggle--bold   { font-weight: 900; }
+.propRowControl .propIconToggle--italic { font-style: italic; font-family: Georgia, serif; }
+.propRowControl .propIconToggle--under  { text-decoration: underline; text-underline-offset: 2px; }
+.propRowControl .propIconToggle--strike { text-decoration: line-through; }
+
+/* Material Symbols icon variant — render the glyph at a tighter size so it
+   sits cleanly inside the 30×24 button. */
+.propRowControl .propIconToggle--mat {
+  font-size: 0; /* hide any stray text nodes */
+}
+.propRowControl .propIconToggle--mat .material-symbols-outlined {
+  font-size: 16px;
+  line-height: 1;
+  font-variation-settings: 'wght' 500, 'FILL' 0, 'opsz' 20;
+}
+.propRowControl .propIconToggle--mat.active .material-symbols-outlined {
+  font-variation-settings: 'wght' 600, 'FILL' 1, 'opsz' 20;
+}
+
+/* Text glyph variant — multi-character text like "TT" or "Tt" needs a
+   slightly smaller font so it fits the button cleanly. */
+.propRowControl .propIconToggle--text { letter-spacing: 0; }
+
+/* ── Composer-style searchable font picker ─────────────────────────────────
+   Custom dropdown widget: trigger button + popover panel with search + list. */
+.propRowControl .fontPicker {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* Dual family+style combo: two pickers side-by-side */
+.propRowControl .fontFamilyStyleCombo {
+  display: flex;
+  flex: 1 1 0;
+  gap: 6px;
+  min-width: 0;
+}
+.propRowControl .fontFamilyStyleCombo .fontPicker--family { flex: 2 1 0; }
+.propRowControl .fontFamilyStyleCombo .fontPicker--style  { flex: 1 1 0; min-width: 90px; }
+.propRowControl .fontPickerLoading {
+  flex: 1 1 0;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  padding: 4px 8px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, .25);
+  font-style: italic;
+}
+.propRowControl .fontPickerBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 4px 4px 8px;
+  background: rgba(0, 0, 0, .35);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 12px;
+  height: 26px;
+  font-family: inherit;
+  transition: border-color .15s, background .15s;
+}
+.propRowControl .fontPickerBtn:hover { border-color: var(--accent); background: rgba(255, 255, 255, .03); }
+.propRowControl .fontPickerBtn:focus { outline: none; border-color: var(--accent-strong); }
+.propRowControl .fontPickerValue {
+  flex: 1 1 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.propRowControl .fontPickerChevron {
+  font-size: 18px;
+  opacity: .55;
+  flex-shrink: 0;
+}
+/* Dropdown panel uses POSITION:FIXED + JS-set viewport coords so it escapes
+   any scrollable parent's overflow:hidden / overflow:auto clipping. Position
+   is calculated from the trigger button's getBoundingClientRect() on open. */
+/* ── Font picker panel ──────────────────────────────────────────────────────
+   The panel is appended to document.body (not inside .propRowControl) to
+   escape the card's backdrop-filter stacking context.  Selectors here must
+   NOT be scoped to .propRowControl. */
+.fontPickerPanel {
+  position: fixed;
+  min-width: 200px;
+  background: #1c1f24;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  z-index: 99999;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .7);
+  display: flex;
+  flex-direction: column;
+  max-height: 360px;
+  overflow: hidden;
+}
+/* The HTML `hidden` attribute only sets display:none at the user-agent level
+   — explicit `display: flex` above overrides it. Force it back here so
+   `panel.hidden = true` actually hides the dropdown. */
+.fontPickerPanel[hidden] { display: none !important; }
+
+/* Header row: search input + close [X] */
+.fontPickerHeader {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-bottom: 1px solid var(--line);
+  background: rgba(0, 0, 0, .3);
+}
+.fontPickerHeader .fontPickerSearch {
+  flex: 1;
+  border-bottom: none;            /* header itself has the border */
+}
+.fontPickerClose {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--fg-muted, #9aa0a6);
+  cursor: pointer;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.fontPickerClose:hover {
+  background: var(--hover, rgba(255, 255, 255, .08));
+  color: var(--fg, #fff);
+}
+.fontPickerClose .material-symbols-outlined { font-size: 16px; }
+
+.fontPickerSearch {
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: rgba(0, 0, 0, .3);
+  color: var(--text);
+  font-size: 12.5px;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
+}
+.fontPickerSearch::placeholder { color: var(--text-dim); }
+.fontPickerList {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+.fontPickerOption {
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fontPickerOption:hover {
+  background: rgba(255, 255, 255, .06);
+  color: var(--text);
+}
+.fontPickerOption.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.fontPickerOption.disabled {
+  color: var(--text-dim);
+  font-style: italic;
+  cursor: default;
+}
+.fontPickerOption.disabled:hover {
+  background: transparent;
+  color: var(--text-dim);
+}
+.fontPickerGroup {
+  padding: 8px 10px 4px;
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  font-weight: 700;
+  cursor: default;
+  background: rgba(0, 0, 0, .2);
+  border-top: 1px solid var(--line);
+}
+.fontPickerGroup:first-child { border-top: none; }
+.fontPickerEmpty {
+  padding: 16px 12px;
+  color: var(--text-dim);
+  font-style: italic;
+  text-align: center;
+  font-size: 12px;
+  cursor: default;
+}
+
+/* Legacy native font select — kept for backwards-compat with anything that
+   still constructs a <select class="propFontSelect">. */
+.propRowControl .propFontSelect {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, .3);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+                    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 14px) center, calc(100% - 9px) center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 22px;
+}
+.propRowControl .propFontSelect:hover { border-color: var(--accent); }
+.propRowControl .propFontSelect:focus { border-color: var(--accent-strong); outline: none; }
+.propRowControl .posPair {
+  display: flex;
+  gap: 4px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.propRowControl .posPair input { flex: 1 1 0; min-width: 0; }
+
+/* Composer-style scrubbable inputs. Clean look — just the ew-resize cursor
+   and a subtle background brighten on hover. The drag affordance is felt,
+   not seen. Click still types — only mouseDown-then-move triggers scrub
+   mode (handled by makeScrubbable in styles-tab.js). */
+.scrubInput {
+  cursor: ew-resize;
+}
+.scrubInput:hover {
+  background: rgba(0, 0, 0, .42) !important;
+  border-color: var(--accent) !important;
+}
+.scrubInput:focus {
+  cursor: text;
+  border-color: var(--accent-strong) !important;
+}
+.scrubInput--active {
+  /* While dragging — light the field up so the user knows it's live */
+  color: var(--accent) !important;
+  border-color: var(--accent-strong) !important;
+  background: rgba(34, 197, 94, .08) !important;
+}
+/* While ANY scrub is in flight, force the resize cursor everywhere so the
+   user keeps the visual affordance even when the mouse leaves the input. */
+body.scrubbing,
+body.scrubbing * {
+  cursor: ew-resize !important;
+  user-select: none !important;
+}
+/* Disable the browser's spinner buttons on scrub inputs — they're useless
+   when the whole field is a scrub handle. */
+.scrubInput::-webkit-outer-spin-button,
+.scrubInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.propRowReadOnly {
+  font-family: ui-monospace, "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Text rows are not editable in the property editor — the user wants text
+   edits to go through the dedicated Text override above. We show the current
+   value as a hint plus a tag that points at where editing happens. */
+.propRowTextHint {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.propRowTextHintTag {
+  flex: 0 0 auto;
+  font-size: 9.5px;
+  letter-spacing: 0;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+/* Scope toggles (In/Out range, Selected clip) */
+.scopeRow .scopeHint {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  font-style: italic;
+  margin-top: 2px;
+}
+
+/* Hinglish AI + Offline side-by-side row */
+.hinglishBtnRow {
+  display: flex;
+  gap: 6px;
+  flex: 1 1 100%;
+  width: 100%;
+}
+.hinglishBtnRow .secondaryBtn { flex: 1 1 0; }
+.hinglishRowHint {
+  flex: 1 1 100%;
+  width: 100%;
+  font-size: 10px;
+  color: var(--muted);
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0;
+  line-height: 1.4;
+}
+.hinglishRowHint .material-symbols-outlined { font-size: 12px; margin-top: 1px; flex-shrink: 0; }
+.outputActions .secondaryBtn.busy {
+  cursor: progress;
+  animation: hinglishBreathe 1.8s ease-in-out infinite;
+  border-color: var(--accent-strong);
+  color: var(--accent);
+}
+/* Icon stays still — the whole button breathes with a glow pulse */
+.outputActions .secondaryBtn.busy .material-symbols-outlined {
+  animation: none;
+}
+/* Swap the translate icon for a spinning loader while busy.
+   The Material Symbols class sets display:inline-block which overrides [hidden],
+   so we manage visibility explicitly with .busy. */
+#hinglishBtn .hinglishSpinner {
+  display: none;
+  animation: hinglishSpin 0.9s linear infinite;
+}
+#hinglishBtn.busy .hinglishIcon { display: none; }
+#hinglishBtn.busy .hinglishSpinner { display: inline-flex; }
+@keyframes hinglishSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes hinglishBreathe {
+  0%, 100% {
+    box-shadow: 0 0 0px rgba(0, 212, 170, 0),
+                0 0 0 0px rgba(0, 212, 170, 0);
+    opacity: .75;
+  }
+  50% {
+    box-shadow: 0 0 14px rgba(0, 212, 170, .5),
+                0 0 0 3px rgba(0, 212, 170, .15);
+    opacity: 1;
+  }
+}
+
+.outputMeta {
+  margin: 4px 0 0;
+  font-size: 10.5px;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.outputMeta strong { color: var(--accent); font-weight: 700; }
+
+/* ── Toast ───────────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 38px;
+  transform: translate(-50%, 12px);
+  z-index: 9999;
+  padding: 10px 16px;
+  border: 1px solid var(--accent-glow);
+  border-radius: var(--radius);
+  background: rgba(11, 17, 14, .96);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+  box-shadow: var(--shadow-2);
+}
+.toast.visible { opacity: 1; transform: translate(-50%, 0); }
+.toast[data-kind="err"]  { border-color: rgba(255, 133, 133, .55); color: var(--danger); }
+.toast[data-kind="info"] { color: var(--text); }
+
+/* ── Footer ──────────────────────────────────────────────── */
+.footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px;
+  border-top: 1px solid var(--line-strong);
+  background: var(--surface-1);
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0;
+}
+.hostBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.hostBadge::before {
+  content: "";
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  box-shadow: 0 0 6px currentColor;
+}
+.hostBadge.mock     { color: #c9a23c; }
+.hostBadge.mock::before { background: #c9a23c; }
+.hostBadge.cep      { color: var(--accent); }
+.hostBadge.cep::before { background: var(--accent); }
+
+/* ── Settings section divider ───────────────────────────── */
+.settingsDivider {
+  margin: 12px 0 8px;
+  font-family: var(--font-head);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.settingsDivider::after {
+  content: '';
+  flex: 1 1 0;
+  height: 1px;
+  background: var(--line);
+}
+
+/* ── Settings textarea ───────────────────────────────────── */
+.settingsTextarea {
+  width: 100%;
+  resize: vertical;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, .3);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  user-select: text;
+  color-scheme: dark;
+}
+.settingsTextarea::placeholder { color: var(--muted); }
+.settingsTextarea:focus {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 2px rgba(0, 212, 170, .12);
+}
+
+/* ── Edit-selected textarea: roomier when many clips are selected ─────────── */
+.editTextArea--multi {
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 10px 12px;
+  font-family: ui-monospace, "JetBrains Mono", Consolas, monospace;
+}
+
+/* ── Settings text / number input ───────────────────────── */
+.settingsInput {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, .3);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  user-select: text;
+  color-scheme: dark;
+}
+.settingsInput::placeholder { color: var(--muted); }
+.settingsInput:focus {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 2px rgba(0, 212, 170, .12);
+}
+.settingsNumber { width: 90px; }
+
+/* ── Field hint (small helper text) ─────────────────────── */
+.fieldHint {
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* ── Sequence card ─────────────────────────────────────── */
+/* z-index higher than the cards beneath it so its Audio-source dropdown menu
+   isn't clipped by the next card's backdrop-filter stacking context. */
+.sequenceCard {
+  z-index: 3;
+}
+
+/* ── Caption settings card (always visible) ─────────────── */
+/* z-index: 2 ensures the card's stacking context sits above the next sibling
+   cards (backdrop-filter creates a new stacking context per card, which would
+   otherwise clip the absolutely-positioned dropdown menus). */
+.captionSettingsCard {
+  z-index: 2;
+}
+.captionSettingsCard .cardHeader { margin-bottom: 8px; }
+
+/* ── Collapsible options card ────────────────────────────── */
+.optionsCard { padding: 0; }
+.optionsCard .collapseHeader {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--radius);
+  transition: background .15s ease;
+}
+.optionsCard .collapseHeader:hover { background: rgba(255, 255, 255, .03); }
+.optionsCard .collapseHeader .collapseIcon {
+  font-size: 20px;
+  color: var(--muted);
+  transition: transform .2s ease, color .15s ease;
+}
+.optionsCard .collapseHeader[aria-expanded="true"] .collapseIcon {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+.optionsCard .collapseBody {
+  padding: 4px 14px 14px;
+  border-top: 1px solid var(--line);
+  animation: slideDown .18s ease;
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Caption mode pill toggle (Smart / Fixed) ────────────── */
+.captionModeToggle {
+  display: inline-flex;
+  width: fit-content;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .25);
+  gap: 2px;
+}
+.capModeBtn {
+  padding: 5px 18px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color .15s ease, background .15s ease;
+}
+.capModeBtn:hover { color: var(--text-dim); }
+.capModeBtn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-glow);
+}
+
+/* Small note inside a fieldLabel */
+.fieldNote {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 10.5px;
+  margin-left: 4px;
+}
+
+/* ── Custom dropdown ─────────────────────────────────────── */
+.dropdown { position: relative; }
+
+.dropdownBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+  text-align: left;
+}
+.dropdownBtn:hover { border-color: var(--line-strong); }
+.dropdown.open .dropdownBtn,
+.dropdownBtn:focus {
+  outline: none;
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 2px rgba(0, 212, 170, .15);
+}
+.dropdownChevron {
+  font-size: 16px;
+  color: var(--accent);
+  transition: transform .18s ease;
+}
+.dropdown.open .dropdownChevron { transform: rotate(180deg); }
+
+.dropdownValue {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropdownMenu {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 4px;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  max-height: 220px;
+  overflow-y: scroll;          /* always show scrollbar track */
+  overscroll-behavior: contain; /* stop scroll from leaking to .panel */
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-2);
+}
+.dropdownMenu li {
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  color: var(--text);
+  cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.dropdownMenu li:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.dropdownMenu li.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.dropdownMenu::-webkit-scrollbar { width: 8px; }
+.dropdownMenu::-webkit-scrollbar-track { background: transparent; }
+.dropdownMenu::-webkit-scrollbar-thumb {
+  background: rgba(132, 149, 136, .25);
+  border-radius: 4px;
+}
+
+/* Hide legacy native .select if any markup still uses it */
+.select { display: none; }
+
+/* ── Undo bar ────────────────────────────────────────────── */
+.undoBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-glow);
+  animation: slideDown .18s ease;
+}
+.undoBar .material-symbols-outlined {
+  font-size: 16px;
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+.undoBar span:nth-child(2) {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+  flex: 1 1 auto;
+}
+.undoBtn {
+  flex: 0 0 auto;
+  padding: 4px 12px;
+  border: 1px solid var(--accent-strong);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: background .15s ease, box-shadow .15s ease, color .15s ease;
+}
+.undoBtn:hover {
+  background: rgba(0, 212, 170, .22);
+  color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-strong);
+}
+
+/* ── View toggle (SRT / Transcript) ──────────────────────── */
+.viewToggle {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .25);
+  gap: 2px;
+}
+.viewTab {
+  padding: 5px 14px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color .15s ease, background .15s ease;
+}
+.viewTab:hover { color: var(--text-dim); }
+.viewTab.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-glow);
+}
+
+/* ── Editable output textarea ────────────────────────────── */
+.srtEditor {
+  width: 100%;
+  min-height: 200px;
+  max-height: 360px;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, .35);
+  color: var(--text-dim);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  user-select: text;
+}
+.srtEditor:focus {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 2px rgba(0, 212, 170, .15);
+  color: var(--text);
+}
+.srtEditor::-webkit-scrollbar { width: 8px; }
+.srtEditor::-webkit-scrollbar-thumb {
+  background: rgba(132, 149, 136, .25);
+  border-radius: 4px;
+}
+
+.editorHint {
+  margin: -2px 0 0;
+  font-size: 10.5px;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+/* ── Best Hinglish output (chatbot redirect) ─────────────── */
+.hinglishBoost {
+  margin-top: 4px;
+  padding: 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  display: grid;
+  gap: 10px;
+  transition: opacity .2s ease, filter .2s ease;
+}
+.hinglishBoost.disabled {
+  opacity: .55;
+  filter: grayscale(.4);
+}
+/* Flash highlight when the in-app conversion fails and we want the user to
+   notice the ChatGPT / Claude fallback. */
+.hinglishBoost.flash {
+  animation: boostFlash 0.6s ease-in-out 3;
+  border-style: solid;
+  border-color: var(--accent-strong);
+}
+@keyframes boostFlash {
+  0%, 100% {
+    background: var(--surface-2);
+    box-shadow: 0 0 0 0 rgba(0, 212, 170, 0);
+  }
+  50% {
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 4px rgba(0, 212, 170, .2);
+  }
+}
+.boostHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.boostIcon {
+  font-size: 20px;
+  color: var(--accent);
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+.boostHeader strong {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.boostHeader p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.boostBtns {
+  display: flex;
+  gap: 6px;
+}
+.boostBtns .secondaryBtn { flex: 1 1 0; }
+
+/* ── Panel tab bar ───────────────────────────────────────── */
+.panelTabs {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--surface-1);
+}
+/* UI/UX: equal-width tabs (Stitch 50/50 split) + 44px touch target */
+.panelTab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 11px 14px 10px;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: color .15s ease, border-color .15s ease;
+  margin-bottom: -1px;
+}
+.panelTab:hover { color: var(--text-dim); }
+.panelTab.active {
+  color: var(--accent-strong);
+  border-bottom-color: var(--accent-strong);
+}
+.panelTab .material-symbols-outlined { font-size: 15px; }
+
+/* ── Styles sub-tabs (Pick / Edit toggle inside Styles tab) ─ */
+.stylesSubTabs {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  margin-bottom: 4px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.stylesSubTab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  border-radius: calc(var(--radius-sm) - 2px);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.stylesSubTab:hover { color: var(--text-dim); }
+.stylesSubTab.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.stylesSubTab .material-symbols-outlined { font-size: 15px; }
+.stylesSubPanel[hidden] { display: none !important; }
+.stylesSubPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Styles tab ──────────────────────────────────────────── */
+.stylesTrackBar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  font-size: 11px;
+  color: var(--text-dim);
+  flex-wrap: wrap;
+}
+.stylesTrackBar .material-symbols-outlined {
+  font-size: 14px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.stylesTrackBar strong { color: var(--accent); font-weight: 700; }
+.stylesTrackHint {
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: auto;
+}
+
+.stylesSection { display: grid; gap: 8px; }
+
+.stylesSectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-head);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.stylesSectionHeader::after {
+  content: '';
+  flex: 1 1 0;
+  height: 1px;
+  background: var(--line);
+}
+.stylesSectionHeader .material-symbols-outlined { font-size: 13px; color: var(--accent); flex-shrink: 0; }
+.stylesBadge {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-glow);
+  color: var(--accent);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  flex-shrink: 0;
+}
+
+.stylesGrid {
+  display: grid;
+  /* Reflow with available width: each card aims for ~140px min, the grid
+     adds/removes columns automatically as the panel resizes. Recent +
+     section grids all share this rule. */
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 7px;
+}
+/* Very narrow panels (e.g. docked sidebar) — drop the minimum so we never
+   horizontally scroll. */
+@media (max-width: 320px) {
+  .stylesGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.styleCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  transition: border-color .15s ease, background .15s ease;
+}
+.styleCard:hover {
+  border-color: var(--accent-strong);
+  background: var(--surface-2);
+}
+
+/* Animated preview box */
+.stylePreview {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, .45);
+  overflow: hidden;
+  position: relative;
+}
+.previewAnim {
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Card meta */
+.styleInfo { display: flex; flex-direction: column; gap: 1px; }
+.styleName {
+  font-family: var(--font-head);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.styleDesc {
+  font-size: 9.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* UI/UX Pro Max: touch target min 32px (tool sidebar, not mobile) */
+.styleApplyBtn {
+  margin-top: auto;
+  padding: 8px 0;
+  min-height: 32px;
+  border: 1px solid var(--accent-glow);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: background .15s ease, box-shadow .15s ease, color .15s ease;
+}
+.styleApplyBtn:hover {
+  background: rgba(0, 212, 170, .22);
+  color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-strong);
+}
+.styleApplyBtn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+/* Get more link */
+.stylesGetMore {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, .02);
+}
+.stylesGetMore > .material-symbols-outlined {
+  font-size: 22px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.stylesGetMoreText { flex: 1 1 auto; min-width: 0; }
+.stylesGetMoreText strong {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.stylesGetMoreText p {
+  margin: 0;
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* ── Style guide card (inline manual step instructions) ─────
+   Appears at the top of the Styles panel when the Premiere
+   public API can't apply the MOGRT automatically.           */
+.styleGuideCard {
+  display: grid;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid var(--accent-glow);
+  border-left: 3px solid var(--accent-strong);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  animation: slideDown .18s ease;
+}
+.styleGuideHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.styleGuideHeader strong {
+  font-family: var(--font-head);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+.styleGuideBody {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ── Preview animation keyframes ─────────────────────────── */
+
+/* Beast: word pops in with bounce */
+.anim-beast { animation: pvBeast 2s ease infinite; }
+@keyframes pvBeast {
+  0%   { transform: scale(.15); opacity: 0; }
+  28%  { transform: scale(1.18); opacity: 1; }
+  40%  { transform: scale(.95); }
+  50%  { transform: scale(1); }
+  72%  { transform: scale(1); opacity: 1; }
+  86%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Strike: slams in from left with skew */
+.anim-strike { animation: pvStrike 2s ease infinite; }
+@keyframes pvStrike {
+  0%   { transform: translateX(-45px) skewX(12deg); opacity: 0; filter: blur(2px); }
+  22%  { transform: translateX(3px) skewX(-3deg); opacity: 1; filter: blur(0); }
+  32%  { transform: translateX(0) skewX(0); }
+  70%  { transform: translateX(0); opacity: 1; }
+  85%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Kinetic / Move: glides in from right */
+.anim-kinetic { animation: pvKinetic 2s cubic-bezier(.22,1,.36,1) infinite; }
+@keyframes pvKinetic {
+  0%   { transform: translateX(40px); opacity: 0; }
+  32%  { transform: translateX(0); opacity: 1; }
+  72%  { transform: translateX(0); opacity: 1; }
+  86%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Shutter: wipe reveal left → right */
+.anim-shutter { animation: pvShutter 2s ease infinite; }
+@keyframes pvShutter {
+  0%   { clip-path: inset(0 100% 0 0); opacity: 1; }
+  38%  { clip-path: inset(0 0% 0 0); opacity: 1; }
+  72%  { clip-path: inset(0 0% 0 0); opacity: 1; }
+  86%  { clip-path: inset(0 0% 0 0); opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Slide up */
+.anim-slideUp { animation: pvSlideUp 2s ease infinite; }
+@keyframes pvSlideUp {
+  0%   { transform: translateY(24px); opacity: 0; }
+  30%  { transform: translateY(0); opacity: 1; }
+  72%  { transform: translateY(0); opacity: 1; }
+  86%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Slide right → left */
+.anim-slideRTL { animation: pvSlideRTL 2s ease infinite; }
+@keyframes pvSlideRTL {
+  0%   { transform: translateX(40px); opacity: 0; }
+  30%  { transform: translateX(0); opacity: 1; }
+  72%  { transform: translateX(0); opacity: 1; }
+  88%  { transform: translateX(-12px); opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Smooth slide from left */
+.anim-smoothSlide { animation: pvSmoothSlide 2.2s cubic-bezier(.16,1,.3,1) infinite; }
+@keyframes pvSmoothSlide {
+  0%   { transform: translateX(-30px); opacity: 0; }
+  36%  { transform: translateX(0); opacity: 1; }
+  74%  { transform: translateX(0); opacity: 1; }
+  88%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Spread in: text expands from small to full */
+.anim-spreadIn { animation: pvSpreadIn 2s ease infinite; }
+@keyframes pvSpreadIn {
+  0%   { transform: scale(.6); letter-spacing: 0; opacity: 0; }
+  36%  { transform: scale(1); letter-spacing: 0; opacity: 1; }
+  72%  { opacity: 1; }
+  86%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Distort: glitch skew */
+.anim-distort { animation: pvDistort 2s ease infinite; }
+@keyframes pvDistort {
+  0%   { filter: blur(4px); opacity: 0; transform: skewX(0); }
+  12%  { transform: skewX(-6deg) translateX(-4px); opacity: 1; filter: blur(2px); }
+  22%  { transform: skewX(4deg) translateX(3px); filter: blur(0); }
+  32%  { transform: skewX(0); }
+  70%  { opacity: 1; }
+  84%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Simple fade */
+.anim-fade { animation: pvFade 2s ease infinite; }
+@keyframes pvFade {
+  0%   { opacity: 0; }
+  28%  { opacity: 1; }
+  72%  { opacity: 1; }
+  88%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* ── Edit Selected panel ─────────────────────────────────── */
+.editSelectedCard .cardHeader { margin-bottom: 8px; }
+
+.editSelMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.editSelCount {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-strong);
+  min-width: 44px;
+  text-align: right;
+}
+
+.editSelectEmpty {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.editSelectEmpty .material-symbols-outlined {
+  font-size: 17px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.editSelectEmpty p { margin: 0; }
+
+.editControls { display: grid; gap: 10px; }
+
+.editRestyleRow {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+.editRestyleRow .dropdown.compact { flex: 1 1 0; min-width: 0; }
+.editRestyleRow .secondaryBtn { flex: 0 0 auto; white-space: nowrap; }
+
+/* ── Style search bar ────────────────────────────────────── */
+.stylesSearch {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.stylesSearchIcon {
+  position: absolute;
+  left: 9px;
+  font-size: 15px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.stylesSearchInput {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px 0 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  user-select: text;
+  color-scheme: dark;
+}
+.stylesSearchInput::placeholder { color: var(--muted); }
+.stylesSearchInput:focus {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 2px rgba(0, 212, 170, .12);
+}
+
+/* ── Style card action row (Apply + Drop + Fav) ──────────── */
+.styleCardActions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-top: auto;
+}
+.styleCardActions .styleApplyBtn {
+  flex: 1 1 auto;
+  margin-top: 0;
+}
+.styleDropBtn,
+.styleFavBtn {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color .15s, background .15s, border-color .15s;
+}
+.styleDropBtn .material-symbols-outlined,
+.styleFavBtn .material-symbols-outlined { font-size: 15px; }
+.styleDropBtn:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-glow);
+}
+.styleFavBtn:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-glow);
+}
+.styleFavBtn.active {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, .12);
+  border-color: rgba(251, 191, 36, .3);
+}
+.styleFavBtn.active:hover {
+  color: #f59e0b;
+  background: rgba(251, 191, 36, .2);
+}
+
+/* ── Tight viewport (narrow panel) ───────────────────────── */
+@media (max-width: 340px) {
+  .panel { padding: 10px; gap: 10px; }
+  .card { padding: 12px; }
+  .optionsCard .collapseHeader { padding: 10px 12px; }
+  .optionsCard .collapseBody { padding: 4px 12px 12px; }
+  .seqMeta { gap: 4px; }
+  .metaChip { font-size: 10px; padding: 3px 7px; }
+  .primaryBtn { padding: 11px 13px; font-size: 12px; }
+  .boostBtns { flex-direction: column; }
+}
+
+/* ── Accessibility: visible focus rings (UI/UX Pro Max) ───── */
+/* Remove default outline only where we supply a replacement */
+*:focus { outline: none; }
+*:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+/* Inset ring for elements that sit flush to an edge */
+.panelTab:focus-visible,
+.dropdownBtn:focus-visible,
+.primaryBtn:focus-visible,
+.secondaryBtn:focus-visible,
+.styleApplyBtn:focus-visible,
+.capModeBtn:focus-visible,
+.viewTab:focus-visible {
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px var(--accent-strong);
+  outline: none;
+}
+
+/* ── Reduced motion: disable all decorative animations ──────
+   Respects prefers-reduced-motion (UI/UX Pro Max — CRITICAL).
+   The preview card animations are purely decorative, so they
+   are the first to go. Functional transitions (150ms) also
+   collapse to instant so keyboard/switch users aren't confused. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Compact font row - Font Size + format toggles inline */
+.propRow.propRowCompact {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 0;
+}
+.propRow.propRowCompact > * { flex: 0 0 auto; }
+.propRowCompact__sizeWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.propRowCompact__sizeLabel {
+  color: var(--text-muted, #a6adbb);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.propRowCompact__sizeInput {
+  width: 62px;
+  height: 26px;
+  padding: 2px 6px;
+  font-size: 12px;
+  background: var(--bg-card, #1f2937);
+  color: var(--text-primary, #e5e7eb);
+  border: 1px solid var(--border-subtle, #374151);
+  border-radius: 4px;
+  text-align: center;
+}
+.propRowCompact__sizeInput:focus {
+  border-color: var(--accent-strong, #58a6ff);
+  outline: none;
+}
+.propRowCompact .propIconToggle {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card, #1f2937);
+  color: var(--text-primary, #e5e7eb);
+  border: 1px solid var(--border-subtle, #374151);
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.propRowCompact .propIconToggle--mat {
+  font-size: 0;
+}
+.propRowCompact .propIconToggle--mat .material-symbols-outlined {
+  font-size: 16px;
+  line-height: 1;
+  font-variation-settings: 'wght' 500, 'FILL' 0, 'opsz' 20;
+}
+.propRowCompact .propIconToggle--mat.active .material-symbols-outlined {
+  font-variation-settings: 'wght' 600, 'FILL' 1, 'opsz' 20;
+}
+.propRowCompact .propIconToggle:hover { background: var(--accent-soft, #1f3147); }
+.propRowCompact .propIconToggle.active {
+  background: var(--accent-strong, #58a6ff);
+  border-color: var(--accent-strong, #58a6ff);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15);
+}

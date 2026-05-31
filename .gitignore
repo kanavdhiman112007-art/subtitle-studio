@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+
+# Environment / secrets — never commit real keys
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+# Allow the template file through:
+!.env.example
+
+# Vercel
+.vercel/
+
+# Runtime data — user uploads, sessions, accounts (created at runtime)
+uploads/
+data/feedback.json
+data/sessions.json
+data/users.json
+
+# Logs
+*.log
+server-error.log
+server-live.log
+
+# Temporary / scratch directories created during development
+tmp-*/
+
+# Graphify knowledge-graph analysis output
+graphify-out/
+
+# Codex / tool screenshots and server logs
+.codex-*.png
+.codex-*.log
+.codex-server.*
+
+# Editor & tool configs (personal, not project-wide)
+.claude/
+.crush/
+
+# Internal project files not needed by contributors
+tmp-project.json
+RESPONSIVE_FIX_HANDOFF.md

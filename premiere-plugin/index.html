@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: file:; connect-src 'self' https://subtitle-studio-app.vercel.app https: data: blob:; img-src 'self' https: data: blob: file:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' 'unsafe-eval'; media-src 'self' blob: data:;" />
+  <title>Subtitle Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Geist:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="panel.css" />
+</head>
+<body class="state-loading">
+
+  <!-- ── Top bar ────────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <img class="logo" src="app-logo.png" alt="" onerror="this.style.display='none'" />
+      <div>
+        <h1>Subtitle Studio</h1>
+        <p>Premiere Pro panel</p>
+      </div>
+    </div>
+    <button class="iconBtn" id="openWebBtn" title="Open full Subtitle Studio in your browser" aria-label="Open in browser">
+      <span class="material-symbols-outlined">open_in_new</span>
+    </button>
+  </header>
+
+  <!-- ── Tab bar ──────────────────────────────────────────── -->
+  <nav class="panelTabs" role="tablist" aria-label="Panel sections">
+    <button class="panelTab active" data-tab="transcribe" role="tab" aria-selected="true">
+      <span class="material-symbols-outlined">auto_awesome</span>
+      <span>Transcribe</span>
+    </button>
+    <button class="panelTab" data-tab="styles" role="tab" aria-selected="false">
+      <span class="material-symbols-outlined">style</span>
+      <span>Styles</span>
+    </button>
+  </nav>
+
+  <main class="panel" id="transcribePanel" role="tabpanel">
+
+    <!-- ── Active sequence card ──────────────────────────────── -->
+    <section class="card sequenceCard" aria-label="Active sequence">
+      <div class="cardHeader">
+        <span class="kicker">Active sequence</span>
+        <button class="iconBtn ghost" id="refreshSeqBtn" title="Re-check the active sequence (Alt+click for caption track diagnostic)" aria-label="Refresh sequence">
+          <span class="material-symbols-outlined">refresh</span>
+        </button>
+      </div>
+
+      <!-- Loaded state -->
+      <div class="seqContent" id="seqContent" hidden>
+        <h2 id="seqName">—</h2>
+        <div class="seqMeta">
+          <span class="metaChip"><span class="material-symbols-outlined">schedule</span><strong id="seqDuration">00:00</strong></span>
+          <span class="metaChip"><span class="material-symbols-outlined">movie</span><strong id="seqFps">— fps</strong></span>
+          <span class="metaChip"><span class="material-symbols-outlined">layers</span><strong id="seqClipCount">— clips</strong></span>
+        </div>
+
+        <!-- Audio source picker (populates from sequence tracks) -->
+        <div class="field audioSourceField" id="audioSourceField" hidden>
+          <span class="fieldLabel">Audio source <span class="fieldNote">which track to transcribe</span></span>
+          <div class="dropdown" id="audioSourceDropdown" data-name="audioSource" data-value="-1">
+            <button class="dropdownBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span class="dropdownValue">All audio tracks</span>
+              <span class="material-symbols-outlined dropdownChevron">expand_more</span>
+            </button>
+            <ul class="dropdownMenu" role="listbox" hidden>
+              <li role="option" data-value="-1" class="active">All audio tracks</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Transcription scope: whole sequence / In-Out range / selected clip -->
+        <div class="fieldRow scopeRow">
+          <label class="toggle">
+            <input type="checkbox" id="useInOutToggle" />
+            <span>Use In/Out range only <span class="scopeHint" id="inOutHint"></span></span>
+          </label>
+        </div>
+        <div class="fieldRow scopeRow" id="selectedClipRow" hidden>
+          <label class="toggle">
+            <input type="checkbox" id="useSelectedClipToggle" />
+            <span>Transcribe selected clip only <span class="scopeHint" id="selectedClipHint"></span></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div class="seqEmpty" id="seqEmpty">
+        <span class="material-symbols-outlined">movie_off</span>
+        <strong>No active sequence</strong>
+        <p>Open a sequence in Premiere Pro and click <em>Refresh</em>.</p>
+      </div>
+
+      <!-- Skeleton state -->
+      <div class="seqSkeleton" id="seqSkeleton">
+        <div class="skel skel-line lg"></div>
+        <div class="skel skel-row">
+          <div class="skel skel-pill"></div>
+          <div class="skel skel-pill"></div>
+          <div class="skel skel-pill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Caption settings (always visible) ───────────────── -->
+    <section class="card captionSettingsCard" aria-label="Caption settings">
+      <div class="cardHeader">
+        <span class="kicker">Caption settings</span>
+      </div>
+
+      <div class="field">
+        <span class="fieldLabel">Language</span>
+        <div class="dropdown" id="languageDropdown" data-name="language" data-value="auto">
+          <button class="dropdownBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="dropdownValue">Auto detect</span>
+            <span class="material-symbols-outlined dropdownChevron">expand_more</span>
+          </button>
+          <ul class="dropdownMenu" role="listbox" hidden>
+            <li role="option" data-value="auto" class="active">Auto detect</li>
+            <li role="option" data-value="en">English</li>
+            <li role="option" data-value="hi">Hindi</li>
+            <li role="option" data-value="es">Spanish</li>
+            <li role="option" data-value="fr">French</li>
+            <li role="option" data-value="de">German</li>
+            <li role="option" data-value="ja">Japanese</li>
+            <li role="option" data-value="ko">Korean</li>
+            <li role="option" data-value="pt">Portuguese</li>
+            <li role="option" data-value="ar">Arabic</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Caption mode: Smart / Fixed pill toggle -->
+      <div class="field">
+        <span class="fieldLabel">Caption mode</span>
+        <div class="captionModeToggle" id="captionModeToggle" role="group" aria-label="Caption mode">
+          <button class="capModeBtn active" type="button" data-mode="smart">Smart</button>
+          <button class="capModeBtn" type="button" data-mode="fixed">Fixed</button>
+        </div>
+      </div>
+
+      <!-- Smart cap (max words) – shown when Smart is active -->
+      <div class="field" id="smartCapField">
+        <span class="fieldLabel">Smart cap <span class="fieldNote">max words per subtitle</span></span>
+        <div class="dropdown" id="smartMaxDropdown" data-name="smartMaxWords" data-value="4">
+          <button class="dropdownBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="dropdownValue">4 words</span>
+            <span class="material-symbols-outlined dropdownChevron">expand_more</span>
+          </button>
+          <ul class="dropdownMenu" role="listbox" hidden>
+            <li role="option" data-value="1">1 word</li>
+            <li role="option" data-value="2">2 words</li>
+            <li role="option" data-value="3">3 words</li>
+            <li role="option" data-value="4" class="active">4 words</li>
+            <li role="option" data-value="5">5 words</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Fixed words per subtitle – shown when Fixed is active -->
+      <div class="field" id="fixedWordsField" hidden>
+        <span class="fieldLabel">Fixed words per subtitle</span>
+        <div class="dropdown" id="fixedWordsDropdown" data-name="wordsPerCaption" data-value="3">
+          <button class="dropdownBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="dropdownValue">3 words</span>
+            <span class="material-symbols-outlined dropdownChevron">expand_more</span>
+          </button>
+          <ul class="dropdownMenu" role="listbox" hidden>
+            <li role="option" data-value="2">2 words</li>
+            <li role="option" data-value="3" class="active">3 words</li>
+            <li role="option" data-value="4">4 words</li>
+            <li role="option" data-value="5">5 words</li>
+            <li role="option" data-value="6">6 words</li>
+            <li role="option" data-value="7">7 words</li>
+            <li role="option" data-value="8">8 words</li>
+            <li role="option" data-value="9">9 words</li>
+            <li role="option" data-value="10">10 words</li>
+            <li role="option" data-value="11">11 words</li>
+            <li role="option" data-value="12">12 words</li>
+            <li role="option" data-value="13">13 words</li>
+            <li role="option" data-value="14">14 words</li>
+            <li role="option" data-value="15">15 words</li>
+            <li role="option" data-value="16">16 words</li>
+            <li role="option" data-value="17">17 words</li>
+            <li role="option" data-value="18">18 words</li>
+            <li role="option" data-value="19">19 words</li>
+            <li role="option" data-value="20">20 words</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="fieldRow">
+        <label class="toggle">
+          <input type="checkbox" id="shortCaptionsToggle" checked />
+          <span>Reel captions (word timestamps)</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- ── Additional settings (collapsible) ────────────────── -->
+    <section class="card optionsCard" id="optionsCard" aria-label="Additional settings">
+      <button class="cardHeader collapseHeader" id="optionsToggle" type="button" aria-expanded="false" aria-controls="optionsBody">
+        <span class="kicker">Additional settings</span>
+        <span class="material-symbols-outlined collapseIcon">expand_more</span>
+      </button>
+
+      <div class="collapseBody" id="optionsBody" hidden>
+
+        <!-- ── Accuracy settings ──────────────────────────── -->
+        <div class="settingsDivider">Accuracy</div>
+
+        <div class="field">
+          <span class="fieldLabel">Script / context</span>
+          <textarea class="settingsTextarea" id="referenceScript" rows="3"
+            placeholder="Paste expected script, names, hooks, Hindi lines, brand words, or difficult terms…"></textarea>
+          <span class="fieldHint">Improves transcription accuracy and Hinglish name preservation.</span>
+        </div>
+
+        <div class="field">
+          <span class="fieldLabel">Boost words</span>
+          <input class="settingsInput" id="wordBoost" type="text"
+            placeholder="brand name, creator name, product term" />
+          <span class="fieldHint">Comma-separated words AssemblyAI should recognise more accurately.</span>
+        </div>
+
+        <div class="field" hidden>
+          <span class="fieldLabel">Characters per caption <span class="fieldNote">reel captions off only</span></span>
+          <input class="settingsInput settingsNumber" id="charsPerCaption" type="number" min="20" max="90" value="42" />
+        </div>
+
+        <div class="fieldRow">
+          <label class="toggle">
+            <input type="checkbox" id="languageDetectionToggle" />
+            <span>Force auto language detection</span>
+          </label>
+        </div>
+
+        <div class="fieldRow">
+          <label class="toggle">
+            <input type="checkbox" id="speakerLabelsToggle" />
+            <span>Speaker labels in transcript</span>
+          </label>
+        </div>
+
+        <!-- ── Hinglish ────────────────────────────────────── -->
+        <div class="settingsDivider">Hinglish</div>
+
+        <div class="fieldRow">
+          <label class="toggle">
+            <input type="checkbox" id="hinglishToggle" />
+            <span>Convert Hindi → Hinglish</span>
+          </label>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── Primary action ───────────────────────────────────── -->
+    <button id="transcribeBtn" class="primaryBtn" type="button" disabled>
+      <span class="material-symbols-outlined">auto_awesome</span>
+      <span class="primaryLabel">Transcribe active sequence</span>
+      <span class="primaryHint" id="primaryHint">Open a sequence first</span>
+    </button>
+
+    <!-- ── Progress strip ───────────────────────────────────── -->
+    <div class="progress" id="progress" hidden>
+      <div class="progressBar"><div class="progressFill" id="progressFill"></div></div>
+      <p class="progressText" id="progressText">Starting…</p>
+    </div>
+
+    <!-- ── Output ───────────────────────────────────────────── -->
+    <section class="card outputCard" id="outputCard" hidden aria-label="Generated output">
+      <div class="cardHeader">
+        <span class="kicker" id="outputKicker">Generated SRT</span>
+        <button class="iconBtn ghost" id="clearOutputBtn" title="Clear output" aria-label="Clear output">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <!-- Undo bar (appears after Hinglish conversion) -->
+      <div class="undoBar" id="undoBar" hidden>
+        <span class="material-symbols-outlined">history</span>
+        <span>Converted to Hinglish</span>
+        <button class="undoBtn" id="undoConvertBtn" type="button">↩ Undo</button>
+        <button class="iconBtn ghost" id="undoDismissBtn" type="button" title="Dismiss" style="width:20px;height:20px;">
+          <span class="material-symbols-outlined" style="font-size:14px;">close</span>
+        </button>
+      </div>
+
+      <!-- View toggle: SRT (default) vs Transcript -->
+      <div class="viewToggle" role="tablist" aria-label="Output view">
+        <button class="viewTab active" type="button" data-view="srt" role="tab" aria-selected="true">SRT</button>
+        <button class="viewTab" type="button" data-view="transcript" role="tab" aria-selected="false">Transcript</button>
+      </div>
+
+      <!-- Editable text area (swaps content based on view) -->
+      <textarea class="srtEditor" id="srtEditor" spellcheck="false" placeholder="Generated output will appear here."></textarea>
+      <p class="editorHint" id="editorHint">Edits save automatically. Use the toggle above to switch between SRT and transcript.</p>
+
+      <div class="outputActions">
+        <div class="hinglishBtnRow">
+          <button id="hinglishBtn" class="secondaryBtn" type="button" title="AI conversion via Bedrock / OpenRouter — best quality">
+            <span class="material-symbols-outlined hinglishIcon">translate</span>
+            <span class="material-symbols-outlined hinglishSpinner">progress_activity</span>
+            <span class="hinglishLabel">AI Hinglish</span>
+          </button>
+          <button id="hinglishOfflineBtn" class="secondaryBtn" type="button" title="Instant offline conversion — no internet needed, basic quality">
+            <span class="material-symbols-outlined">offline_bolt</span>
+            <span>Offline</span>
+          </button>
+        </div>
+        <p class="hinglishRowHint"><span class="material-symbols-outlined">info</span> <strong>AI Hinglish</strong> uses Bedrock for best quality. <strong>Offline</strong> converts instantly without internet — basic but instant.</p>
+        <button id="copyBtn" class="secondaryBtn" type="button">
+          <span class="material-symbols-outlined">content_copy</span>Copy
+        </button>
+        <button id="downloadBtn" class="secondaryBtn" type="button">
+          <span class="material-symbols-outlined">download</span>Save .srt
+        </button>
+        <!-- Motion Captions row — place SRT as MOGRT clips on a video track -->
+        <div class="timelineRow" id="timelineRowGraphics">
+          <div class="dropdown compact" id="graphicsStyleDropdown" data-name="graphicsStyle" data-value="blank">
+            <button class="dropdownBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span class="dropdownValue">Plain Text</span>
+              <span class="material-symbols-outlined dropdownChevron">expand_more</span>
+            </button>
+            <ul class="dropdownMenu" role="listbox" hidden>
+              <!-- Populated by styles-tab.js from STYLE_PRESETS -->
+            </ul>
+          </div>
+          <button id="placeCaptionsBtn" class="primaryBtn compact" type="button">
+            <span class="material-symbols-outlined">auto_awesome_motion</span>Place Captions
+          </button>
+        </div>
+        <label class="microToggle" id="autoFitWidthRow" title="Shrink the caption's font size on long lines so it doesn't overflow horizontally. Edits the MOGRT's text JSON directly — leaves Scale and other elements untouched.">
+          <input type="checkbox" id="autoFitWidthToggle" checked />
+          <span>Auto-fit caption font size to frame</span>
+        </label>
+
+      </div>
+      <p class="outputMeta" id="outputMeta" hidden></p>
+
+      <!-- ── Best Hinglish output (chatbot redirect, Hindi only) ── -->
+      <div class="hinglishBoost" id="hinglishBoost">
+        <div class="boostHeader">
+          <span class="material-symbols-outlined boostIcon">auto_fix_high</span>
+          <div>
+            <strong>Best Hinglish output (recommended)</strong>
+            <p>For the cleanest Devanagari → Roman conversion — or when the in-app converter is busy — send your SRT to ChatGPT or Claude. We copy the full prompt + SRT to your clipboard and open the chat in your browser. Just paste and hit send.</p>
+          </div>
+        </div>
+        <div class="boostBtns">
+          <button class="secondaryBtn" id="openChatGPTBtn" type="button" title="Copies prompt + SRT to clipboard, opens ChatGPT">
+            <span class="material-symbols-outlined">smart_toy</span>Open ChatGPT
+          </button>
+          <button class="secondaryBtn" id="openClaudeBtn" type="button" title="Copies prompt + SRT to clipboard, opens Claude">
+            <span class="material-symbols-outlined">forum</span>Open Claude
+          </button>
+        </div>
+
+        <!-- Trigger button to open the paste-back modal -->
+        <button class="secondaryBtn compact hinglishPastebackTrigger" id="hinglishPasteOpenBtn" type="button">
+          <span class="material-symbols-outlined">content_paste</span>
+          Paste returned Hinglish SRT
+        </button>
+      </div>
+
+      <!-- ── Hinglish paste-back modal ──────────────────────── -->
+      <div class="modalBackdrop" id="hinglishPasteModal" hidden role="dialog" aria-modal="true" aria-labelledby="hinglishPasteModalTitle">
+        <div class="modalCard">
+          <div class="modalHeader">
+            <strong id="hinglishPasteModalTitle">Paste returned Hinglish SRT</strong>
+            <button class="iconBtn ghost" id="hinglishPasteCloseBtn" type="button" aria-label="Close">
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </div>
+          <div class="modalBody">
+            <p class="modalHint">Paste the SRT block your LLM returned. It must contain <code>--&gt;</code> timing lines.</p>
+            <textarea class="settingsTextarea" id="hinglishPasteArea" rows="8"
+              placeholder="Paste the SRT block the LLM returned (must contain --> timing lines)…"
+              spellcheck="false"></textarea>
+          </div>
+          <div class="modalFooter">
+            <button class="secondaryBtn compact" id="hinglishPasteCancelBtn" type="button">
+              <span class="material-symbols-outlined">close</span>Clear
+            </button>
+            <button class="primaryBtn compact" id="hinglishPasteApplyBtn" type="button">
+              <span class="material-symbols-outlined">check</span>Apply to SRT
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main><!-- /transcribePanel -->
+
+  <!-- ── Styles tab panel ─────────────────────────────────── -->
+  <main class="panel panelInactive" id="stylesPanel" role="tabpanel" hidden>
+
+    <!-- ── Sub-tabs: Pick / Edit ──────────────────────────── -->
+    <nav class="stylesSubTabs" role="tablist" aria-label="Styles sub-sections">
+      <button class="stylesSubTab active" data-subtab="pick" role="tab" aria-selected="true" type="button">
+        <span class="material-symbols-outlined">palette</span>
+        Pick a style
+      </button>
+      <button class="stylesSubTab" data-subtab="edit" role="tab" aria-selected="false" type="button">
+        <span class="material-symbols-outlined">edit</span>
+        Edit selected
+      </button>
+    </nav>
+
+    <!-- ── PICK sub-panel ──────────────────────────────────── -->
+    <div class="stylesSubPanel" id="stylesSubPick" data-subpanel="pick">
+
+      <!-- Search -->
+      <div class="stylesSearch">
+        <span class="material-symbols-outlined stylesSearchIcon">search</span>
+        <input type="search" class="stylesSearchInput" id="stylesSearchInput" placeholder="Search styles…" autocomplete="off" />
+      </div>
+
+      <!-- Recent -->
+      <div class="stylesSection" id="recentSection" hidden>
+        <div class="stylesSectionHeader">
+          <span class="material-symbols-outlined">history</span>
+          Recent
+        </div>
+        <div class="stylesGrid" id="stylesGridRecent"></div>
+      </div>
+
+      <!-- Slides section -->
+      <div class="stylesSection">
+        <div class="stylesSectionHeader">
+          <span class="material-symbols-outlined">swipe</span>
+          Slides
+        </div>
+        <div class="stylesGrid" id="stylesGridSlides"></div>
+      </div>
+
+      <!-- Other effects -->
+      <div class="stylesSection">
+        <div class="stylesSectionHeader">
+          <span class="material-symbols-outlined">animation</span>
+          Other Effects
+        </div>
+        <div class="stylesGrid" id="stylesGridOther"></div>
+      </div>
+
+      <!-- Built-in Premiere captions -->
+      <div class="stylesSection">
+        <div class="stylesSectionHeader">
+          <span class="material-symbols-outlined">subtitles</span>
+          Built-in Captions
+        </div>
+        <div class="stylesGrid" id="stylesGridCaptions"></div>
+      </div>
+
+      <!-- Get more -->
+      <div class="stylesGetMore">
+        <span class="material-symbols-outlined">add_circle_outline</span>
+        <div class="stylesGetMoreText">
+          <strong>Add your own styles</strong>
+          <p>Drop any .mogrt into <code>%APPDATA%\Adobe\Common\Motion Graphics Templates</code>, then add an entry to <code>STYLE_PRESETS</code> in <code>styles-tab.js</code>.</p>
+        </div>
+      </div>
+    </div><!-- /stylesSubPick -->
+
+    <!-- ── EDIT sub-panel ──────────────────────────────────── -->
+    <div class="stylesSubPanel" id="stylesSubEdit" data-subpanel="edit" hidden>
+      <section class="card editSelectedCard" id="editSelectedCard" aria-label="Edit selected Motion Caption clips">
+        <div class="cardHeader">
+          <span class="kicker">Edit Selected</span>
+          <div class="editSelMeta">
+            <span class="editSelCount" id="editSelCount">0 clips</span>
+            <button class="iconBtn ghost" id="refreshEditSelBtn" title="Refresh selected clips" aria-label="Refresh selection">
+              <span class="material-symbols-outlined">refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="editSelectEmpty" id="editSelectEmpty">
+          <span class="material-symbols-outlined">touch_app</span>
+          <p>Select Motion Caption clips on your timeline to edit them here.</p>
+        </div>
+
+        <div class="editControls" id="editControls" hidden>
+          <div class="field">
+            <span class="fieldLabel">Text override <span class="fieldNote">leave blank to keep original</span></span>
+            <textarea class="settingsTextarea" id="editTextArea" rows="2" placeholder="Override text on selected clips…"></textarea>
+          </div>
+          <div class="field">
+            <span class="fieldLabel">Restyle with</span>
+            <div class="editRestyleRow">
+              <div class="dropdown compact" id="editStyleDropdown" data-name="editStyle" data-value="bold-web">
+                <button class="dropdownBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="dropdownValue">Bold</span>
+                  <span class="material-symbols-outlined dropdownChevron">expand_more</span>
+                </button>
+                <ul class="dropdownMenu" role="listbox" hidden></ul>
+              </div>
+              <button class="secondaryBtn" id="restyleSelectedBtn" type="button" title="Replace MOGRT template on selected clips">
+                <span class="material-symbols-outlined">swap_horiz</span>Restyle
+              </button>
+            </div>
+          </div>
+          <button class="primaryBtn compact" id="updateTextBtn" type="button">
+            <span class="material-symbols-outlined">check</span>
+            <span>Update Text</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ── All MOGRT properties (Composer-style full editor) ───── -->
+      <section class="card propEditorCard" id="propEditorCard" hidden>
+        <div class="cardHeader">
+          <span class="kicker">All properties</span>
+          <div style="display:flex; gap:4px;">
+            <button class="iconBtn ghost" id="propEditorReloadUIBtn" title="Force-reload the panel UI (picks up new JS/CSS without restarting Premiere)" aria-label="Reload panel UI">
+              <span class="material-symbols-outlined">restart_alt</span>
+            </button>
+            <button class="iconBtn ghost" id="propEditorDumpBtn" title="Copy raw MOGRT properties + text JSON to clipboard (diagnostic)" aria-label="Dump raw properties">
+              <span class="material-symbols-outlined">data_object</span>
+            </button>
+            <button class="iconBtn ghost" id="propEditorRefreshBtn" title="Re-read properties from selection" aria-label="Refresh properties">
+              <span class="material-symbols-outlined">refresh</span>
+            </button>
+          </div>
+        </div>
+        <p class="propEditorHint"><em>Grouped Composer-style. Drag any number field left/right to scrub (Shift = ×10, Alt = ×0.1). Click to type. Writes apply to every selected clip on release.</em></p>
+        <div class="propEditorList" id="propEditorList">
+          <!-- Populated dynamically from getMgtPropertiesForSelected() -->
+        </div>
+      </section>
+    </div><!-- /stylesSubEdit -->
+
+  </main><!-- /stylesPanel -->
+
+  <!-- ── Toast ─────────────────────────────────────────────── -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ── Footer ────────────────────────────────────────────── -->
+  <footer class="footer">
+    <span id="hostBadge" class="hostBadge mock">Browser preview</span>
+    <span id="versionBadge">v2.0.0</span>
+  </footer>
+
+  <script src="CSInterface.js"></script>
+  <script src="panel.js"></script>
+  <script src="styles-tab.js"></script>
+</body>
+</html>

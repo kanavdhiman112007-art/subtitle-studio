@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subtitle Studio - AI Hinglish Caption Maker & SRT Generator</title>
+  <meta name="description" content="Make AI Hinglish captions, Hindi to Hinglish subtitles, and readable SRT files from audio or video for reels, YouTube, and Premiere Pro." />
+  <meta name="keywords" content="AI Hinglish caption maker, Hinglish captions, Hindi to Hinglish subtitles, SRT generator, AI subtitle generator, reel captions, YouTube subtitles, Premiere Pro subtitles, Hindi captions, audio to subtitles, video to SRT" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="application-name" content="Subtitle Studio" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <link rel="canonical" href="https://subtitle-studio-app.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Subtitle Studio" />
+  <meta property="og:title" content="Subtitle Studio - AI Hinglish Caption Maker" />
+  <meta property="og:description" content="Generate readable SRT subtitles and convert Hindi captions into natural Hinglish for reels, YouTube videos, and Premiere Pro edits." />
+  <meta property="og:url" content="https://subtitle-studio-app.vercel.app/" />
+  <meta property="og:image" content="https://subtitle-studio-app.vercel.app/app-logo.png?v=20260519-9" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Subtitle Studio - AI Hinglish Caption Maker" />
+  <meta name="twitter:description" content="Make Hinglish captions, Hindi subtitles, and downloadable SRT files from audio or video." />
+  <meta name="twitter:image" content="https://subtitle-studio-app.vercel.app/app-logo.png?v=20260519-9" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Subtitle Studio",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Web",
+  "url": "https://subtitle-studio-app.vercel.app/",
+  "description": "AI Hinglish caption maker and SRT generator for converting audio or video into readable subtitles, including Hindi to Hinglish subtitle workflows.",
+  "featureList": [
+    "AI Hinglish captions",
+    "Hindi to Hinglish subtitle conversion",
+    "Audio and video to SRT",
+    "Readable reel captions",
+    "Premiere Pro subtitle workflow"
+  ],
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Geist:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="icon" href="app-logo.png?v=20260519-3" type="image/png" />
+  <link rel="stylesheet" href="styles.css?v=20260528-1" />
+</head>
+<body class="auth-loading">
+  <main class="appShell">
+    <header class="topbar">
+      <button class="brandBlock brandHomeButton" type="button" data-view-button="home" aria-label="Open Subtitle Studio home">
+        <img class="appLogo" src="app-logo.png?v=20260519-9" alt="Suprella Studios Subtitle Studio logo" />
+        <div class="brandText">
+          <p class="eyebrow">Suprella Studios workflow</p>
+          <h1>Subtitle Studio</h1>
+        </div>
+      </button>
+      <nav class="desktopNav" aria-label="Workspace sections">
+        <a class="active" href="#home" data-view-button="home">Home</a>
+        <a href="#dashboard" data-view-button="dashboard">Dashboard</a>
+        <a href="#editorView" data-view-button="editor">Editor</a>
+        <a href="#transcriptionHistory" data-view-button="transcription">Transcription</a>
+        <a href="#voiceHistory" data-view-button="voice">Voice Over</a>
+        <a href="#tutorial" data-view-button="tutorial">Help</a>
+        <a href="#account" data-view-button="account">Account</a>
+      </nav>
+      <div class="accountArea">
+        <span id="accountStatus" class="accountStatus">Signed out</span>
+        <button id="settingsBtn" class="settingsButton iconButton" type="button" title="Settings" aria-label="Open settings">
+          <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+        </button>
+        <button id="accountBtn" class="avatarButton signedOut iconButton" type="button" title="Sign in" aria-label="Sign in">
+          <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+        </button>
+      </div>
+    </header>
+
+    <section id="localDownloadHeader" class="downloadHeader" aria-label="Local installs" hidden>
+      <div>
+        <span class="downloadHeaderKicker">Local setup</span>
+        <strong>Install Subtitle Studio and the Premiere Pro panel from this computer.</strong>
+      </div>
+      <div class="downloadHeaderActions">
+        <a href="/downloads/subtitle-studio-windows" download aria-label="Download Windows app"><span class="material-symbols-outlined" aria-hidden="true">desktop_windows</span><span class="downloadLabel">Windows app</span></a>
+        <a href="/downloads/premiere-plugin" download aria-label="Download Premiere Pro panel"><span class="material-symbols-outlined" aria-hidden="true">extension</span><span class="downloadLabel">Premiere Pro panel</span></a>
+      </div>
+    </section>
+
+    <section id="homeView" class="homeView appView">
+      <section class="homeHero" aria-labelledby="homeTitle">
+        <div class="homeHeroCopy">
+          <span class="homeKicker">
+            <img src="app-logo.png?v=20260519-9" alt="" />
+            Subtitle Studio presents
+          </span>
+          <h2 id="homeTitle">Create subtitles from any video in minutes.</h2>
+          <p>Upload a clip, generate clean SRT subtitles, edit the text, and export captions for Premiere Pro, reels, and YouTube without leaving the studio.</p>
+          <div class="homeHeroActions">
+            <button type="button" class="primary" data-view-button="dashboard">
+              <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+              Go to Dashboard
+            </button>
+            <button type="button" data-scroll-target="#homeHowItWorks">
+              <span class="material-symbols-outlined" aria-hidden="true">route</span>
+              See How It Works
+            </button>
+          </div>
+        </div>
+
+        <div class="homeStudioVisual" aria-label="Animated subtitle editor preview">
+          <div class="studioPreviewTop">
+            <span></span><span></span><span></span>
+            <strong>subtitle-session-042.mp4</strong>
+          </div>
+          <div class="studioPreviewBody">
+            <aside class="studioPreviewCaptions">
+              <span class="active">00:00:04.210</span>
+              <p>Create subtitles from any video.</p>
+              <span>00:00:07.840</span>
+              <p>Review every line before export.</p>
+              <span>00:00:12.110</span>
+              <p>Send SRT straight to your edit.</p>
+            </aside>
+            <div class="studioPreviewPlayer">
+              <img src="app-logo.png?v=20260519-9" alt="Subtitle Studio logo preview" />
+              <button type="button" class="previewPlayButton" data-view-button="dashboard" aria-label="Open dashboard">
+                <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+              </button>
+            </div>
+          </div>
+          <div class="animatedWaveform" aria-hidden="true">
+            <span style="--h:28%"></span><span style="--h:58%"></span><span style="--h:36%"></span><span style="--h:78%"></span>
+            <span style="--h:44%"></span><span style="--h:92%"></span><span style="--h:52%"></span><span style="--h:64%"></span>
+            <span style="--h:30%"></span><span style="--h:84%"></span><span style="--h:47%"></span><span style="--h:72%"></span>
+            <span style="--h:40%"></span><span style="--h:66%"></span><span style="--h:35%"></span><span style="--h:88%"></span>
+          </div>
+        </div>
+      </section>
+
+      <section id="homeHowItWorks" class="homeHowItWorks" aria-labelledby="homeHowTitle">
+        <div class="homeSectionHeader">
+          <span>Workflow</span>
+          <h2 id="homeHowTitle">How Subtitle Studio works</h2>
+        </div>
+        <div class="homeStepGrid">
+          <article>
+            <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
+            <h3>Upload your video</h3>
+            <p>Choose an audio or video file. Video audio is prepared for transcription automatically.</p>
+          </article>
+          <article>
+            <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+            <h3>Generate subtitles</h3>
+            <p>AssemblyAI creates the transcript and timed SRT captions with readable defaults.</p>
+          </article>
+          <article>
+            <span class="material-symbols-outlined" aria-hidden="true">movie_edit</span>
+            <h3>Edit and export</h3>
+            <p>Preview, correct, convert Hindi to Hinglish when needed, and download the final SRT.</p>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <section id="dashboardView" class="dashboardView appView" hidden>
+      <aside class="dashboardRail" aria-label="Subtitle Studio sections">
+        <div class="dashboardRailBrand">
+          <img src="app-logo.png?v=20260519-9" alt="" />
+          <div>
+            <strong>Subtitle Studio</strong>
+            <span>Suprella Studios</span>
+          </div>
+        </div>
+        <button type="button" data-view-button="home"><span class="material-symbols-outlined" aria-hidden="true">home</span>Home</button>
+        <button type="button" class="active" data-view-button="dashboard"><span class="material-symbols-outlined" aria-hidden="true">dashboard</span>Dashboard</button>
+        <button type="button" data-view-button="editor"><span class="material-symbols-outlined" aria-hidden="true">edit_square</span>Editor</button>
+        <button type="button" data-view-button="transcription"><span class="material-symbols-outlined" aria-hidden="true">closed_caption</span>Transcription</button>
+        <button type="button" data-view-button="voice"><span class="material-symbols-outlined" aria-hidden="true">mic_none</span>Voice Over</button>
+        <button type="button" data-view-button="tutorial"><span class="material-symbols-outlined" aria-hidden="true">help</span>Help</button>
+        <button type="button" data-view-button="account"><span class="material-symbols-outlined" aria-hidden="true">account_circle</span>Account</button>
+        <button type="button" id="dashboardSettingsBtn"><span class="material-symbols-outlined" aria-hidden="true">settings</span>Settings</button>
+      </aside>
+
+      <section class="dashboardCanvas">
+        <header class="dashboardHero">
+          <div>
+            <span>Pro workspace</span>
+            <h2>Start a subtitle project</h2>
+            <p>Upload a video, generate captions, and jump into the editor with your source preview ready to play.</p>
+          </div>
+          <button id="startBuildingBtn" type="button" class="primary startBuildingButton">
+            <span class="material-symbols-outlined" aria-hidden="true">rocket_launch</span>
+            Start Building
+          </button>
+        </header>
+
+        <div class="dashboardQuickGrid">
+          <article class="dashboardStartTile">
+            <img class="dashboardStartLogo" src="app-logo.png?v=20260519-9" alt="" />
+            <h3>New subtitle build</h3>
+            <p>Pick a file and generate subtitles using the existing transcription engine.</p>
+            <button type="button" class="primary" data-start-building>
+              <span class="material-symbols-outlined" aria-hidden="true">upload</span>
+              Choose File
+            </button>
+          </article>
+
+          <article>
+            <span>Recent Projects</span>
+            <strong id="dashboardRecentCount">0</strong>
+            <p>Saved transcript sessions</p>
+            <button type="button" data-view-button="transcription">Open History</button>
+          </article>
+          <article>
+            <span>Exports</span>
+            <strong id="dashboardExportCount">0</strong>
+            <p>SRT files ready from saved work</p>
+            <button type="button" data-view-button="editor">Open Export Tools</button>
+          </article>
+          <article>
+            <span>Drafts</span>
+            <strong id="dashboardDraftCount">0</strong>
+            <p>Voice takes and in-progress clips</p>
+            <button type="button" data-view-button="voice">Open Voice Takes</button>
+          </article>
+        </div>
+
+        <section id="dashboardUploadPanel" class="dashboardUploadPanel" hidden>
+          <div>
+            <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
+            <div>
+              <strong id="dashboardUploadName">No file selected</strong>
+              <p id="dashboardUploadMeta">Choose an audio or video file to start a subtitle build.</p>
+            </div>
+          </div>
+          <button id="dashboardGenerateBtn" type="button" class="primary" disabled>
+            <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+            Generate Subtitles
+          </button>
+        </section>
+
+        <section class="dashboardWorkflow">
+          <div class="homeSectionHeader">
+            <span>Existing app tabs</span>
+            <h2>Everything connected</h2>
+          </div>
+          <div class="dashboardWorkflowGrid">
+            <button type="button" data-view-button="editor"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span><strong>Editor</strong><small>Generate, edit, and download SRT.</small></button>
+            <button type="button" data-view-button="transcription"><span class="material-symbols-outlined" aria-hidden="true">history</span><strong>Transcription</strong><small>Open saved subtitle sessions.</small></button>
+            <button type="button" data-view-button="voice"><span class="material-symbols-outlined" aria-hidden="true">mic</span><strong>Voice Over</strong><small>Record and reuse voice clips.</small></button>
+            <button type="button" data-view-button="tutorial"><span class="material-symbols-outlined" aria-hidden="true">help</span><strong>Help</strong><small>Follow the Suprella Studio workflow guide.</small></button>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <section id="editorView" class="workspace appView">
+      <form id="transcribeForm" class="panel controls">
+        <div class="sectionHeader">
+          <h2>Transcription</h2>
+          <span>AssemblyAI powered</span>
+        </div>
+
+        <label class="tip" data-tip="Paste your AssemblyAI key here. It is used only to send your uploaded audio or video to AssemblyAI for transcription.">
+          AssemblyAI API key
+          <select id="apiKeyMode" name="apiKeyMode">
+            <option value="app" selected>Use app API key - free for now</option>
+            <option value="user">Use my own API key</option>
+          </select>
+          <input id="apiKey" type="password" name="apiKey" autocomplete="off" placeholder="Paste your AssemblyAI key" />
+          <small id="apiKeyModeHelp">App API key is free for now and stored privately on the server. Your own key uses your AssemblyAI account credits or billing.</small>
+          <small class="apiKeyHelp">
+            Free API key available. No credit card required.
+            <a href="https://www.assemblyai.com/dashboard/signup" target="_blank" rel="noopener noreferrer">Create here</a>
+            <button id="apiKeyGuideBtn" class="inlineHelpBtn" type="button">How to make key</button>
+          </small>
+        </label>
+
+        <section class="controlGroup">
+          <div class="sectionHeader compactHeader">
+            <h2>Source</h2>
+            <span>Video audio extracts locally · 25 MB upload cap</span>
+          </div>
+          <div class="captureGrid">
+            <div class="captureColumn">
+              <label class="uploadField tip" data-tip="Upload audio or video (up to 500 MB raw). Videos have their audio extracted locally in your browser before upload, so only the audio is sent to the server. Hard upload cap: 25 MB after extraction.">
+                <span class="uploadTitle">Upload audio/video</span>
+                <span class="uploadPicker"><input id="fileInput" type="file" name="audio" accept="audio/*,video/*" /></span>
+              </label>
+              <label class="check tip" data-tip="Runs a free cleanup step before transcription to reduce steady background noise. Best for hum, hiss, fan noise, or room noise.">
+                <input id="noiseReduction" type="checkbox" name="noiseReduction" />
+                Reduce background noise
+              </label>
+              <small>Free FFmpeg cleanup before transcription.</small>
+            </div>
+
+            <div class="captureColumn">
+              <div class="sectionHeader compactHeader subHeader">
+                <h2>Voice recording</h2>
+                <span>5 max</span>
+              </div>
+              <div class="waveformPreview" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <div class="recordBox">
+                <button type="button" id="recordBtn" class="tip" data-tip="Tap once to start recording. Tap again to stop and save the voice take below.">Start recording</button>
+              </div>
+              <span id="recordStatus">No recording yet</span>
+              <div id="recordingList" class="recordingList"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="controlGroup">
+          <div class="sectionHeader compactHeader">
+            <h2>Captions</h2>
+            <span>Readable by default</span>
+          </div>
+          <div class="twoCol">
+            <label class="tip" data-tip="Auto detect lets AssemblyAI choose the spoken language. Pick English or Hindi only when you want to force that language.">
+              Language
+              <select id="languageCode" name="languageCode">
+                <option value="" selected>Auto detect</option>
+                <option value="en">English</option>
+                <option value="hi">Hindi</option>
+              </select>
+            </label>
+
+            <label class="tip" data-tip="Smart mode makes captions easier to read by using sentence breaks, short chunks, and extra time for hard words. Fixed mode uses an exact word count.">
+              Caption mode
+              <select id="captionMode" name="captionMode">
+                <option value="smart" selected>Smart readable captions</option>
+                <option value="fixed">Fixed word count</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="twoCol">
+            <label id="fixedWordsField" class="tip" data-tip="Used only in Fixed mode. Every subtitle will try to use this many words, from 2 to 20.">
+              Fixed words per subtitle
+              <select id="wordsPerCaption" name="wordsPerCaption">
+                <option value="2">2 words</option>
+                <option value="3" selected>3 words</option>
+                <option value="4">4 words</option>
+                <option value="5">5 words</option>
+                <option value="6">6 words</option>
+                <option value="7">7 words</option>
+                <option value="8">8 words</option>
+                <option value="9">9 words</option>
+                <option value="10">10 words</option>
+                <option value="11">11 words</option>
+                <option value="12">12 words</option>
+                <option value="13">13 words</option>
+                <option value="14">14 words</option>
+                <option value="15">15 words</option>
+                <option value="16">16 words</option>
+                <option value="17">17 words</option>
+                <option value="18">18 words</option>
+                <option value="19">19 words</option>
+                <option value="20">20 words</option>
+              </select>
+            </label>
+
+            <label id="smartWordsField" class="tip" data-tip="Used in Smart mode. This sets the maximum words per subtitle while still allowing one-word captions for long or important words.">
+              Smart caption cap
+              <select id="smartMaxWords" name="smartMaxWords">
+                <option value="1">1 word</option>
+                <option value="2">2 words</option>
+                <option value="3">3 words</option>
+                <option value="4" selected>4 words</option>
+                <option value="5">5 words</option>
+              </select>
+              <small>Follows sentence breaks and gives long, boosted, or hard words their own subtitle when useful.</small>
+            </label>
+          </div>
+
+          <div class="optionStack">
+            <label class="check tip" data-tip="Uses word timestamps from AssemblyAI to create short reel-style captions with tighter timing.">
+              <input id="shortCaptions" type="checkbox" name="shortCaptions" checked />
+              Make reel captions from word timestamps
+            </label>
+          </div>
+        </section>
+
+        <details class="advancedBlock">
+          <summary>Accuracy settings</summary>
+
+          <label class="tip" data-tip="Paste expected lines, names, brand terms, hooks, or difficult words so transcription and Hinglish conversion can preserve them better.">
+            Script/context
+            <textarea id="referenceScript" name="referenceScript" class="scriptBox" placeholder="Paste expected script, names, hooks, Hindi lines, brand words, or difficult terms..."></textarea>
+            <small>Helps transcription accuracy and also gives Hinglish conversion better names/context.</small>
+          </label>
+
+          <label class="check tip" data-tip="Forces AssemblyAI to detect the language instead of using the language dropdown. Useful for mixed or uncertain audio.">
+            <input id="languageDetection" type="checkbox" name="languageDetection" />
+            Force automatic language detection
+          </label>
+
+          <label class="check tip" data-tip="Asks AssemblyAI to identify different speakers in the transcript data. This can help for interviews or podcasts.">
+            <input id="speakerLabels" type="checkbox" name="speakerLabels" />
+            Speaker labels in transcript data
+          </label>
+
+          <label class="tip" data-tip="Only used when reel word-timed captions are turned off. It controls the maximum caption length in characters.">
+            Characters per caption
+            <input id="charsPerCaption" name="charsPerCaption" type="number" min="20" max="90" value="42" />
+            <small>Used only when reel captions are off. It tells AssemblyAI the maximum characters allowed in each caption.</small>
+          </label>
+
+          <label class="tip" data-tip="Comma-separated words that should be recognized more accurately. Smart captions also treat these as important words.">
+            Boost words
+            <input id="wordBoost" name="wordBoost" placeholder="brand name, creator name, product term" />
+          </label>
+        </details>
+
+        <details class="advancedBlock">
+          <summary>Hinglish settings <span class="betaBadge">Beta</span></summary>
+
+          <label class="check tip" data-tip="Converts Hindi or Devanagari transcript/subtitles into natural Hinglish written in English letters.">
+            <input id="hinglishOutput" type="checkbox" name="hinglishOutput" />
+            Convert Hindi output to Hinglish
+          </label>
+
+          <label class="check tip" data-tip="Keeps common English/technical words like install, file, website, Windows, Premiere Pro, and ChatGPT in English letters instead of Devanagari spelling.">
+            <input id="englishWordsInLatin" type="checkbox" name="englishWordsInLatin" checked />
+            Keep English words in English letters
+          </label>
+
+          <label class="tip" data-tip="Choose how Hinglish conversion should be done. Basic is offline, Ollama is local AI, OpenAI uses an API key.">
+            Hinglish engine
+            <select id="hinglishEngine" name="hinglishEngine">
+              <option value="basic">Free basic offline</option>
+              <option value="ollama">Free local Ollama AI</option>
+              <option value="openai">OpenAI API</option>
+            </select>
+          </label>
+
+          <label class="openAiOption tip" data-tip="Optional OpenAI API key used only when Hinglish engine is set to OpenAI API.">
+            OpenAI API key
+            <input id="openAiKey" type="password" name="openAiKey" autocomplete="off" placeholder="Paste OpenAI API key" />
+          </label>
+
+          <label class="openAiOption tip" data-tip="Choose which OpenAI model should rewrite Hindi subtitles into natural Hinglish.">
+            OpenAI model
+            <select id="openAiModel" name="openAiModel">
+              <option value="gpt-4o-mini" selected>GPT-4o mini</option>
+              <option value="gpt-5.2">GPT-5.2</option>
+              <option value="gpt-5.2-pro">GPT-5.2 pro</option>
+              <option value="gpt-5.1">GPT-5.1</option>
+              <option value="gpt-5">GPT-5</option>
+              <option value="gpt-5-mini">GPT-5 mini</option>
+              <option value="gpt-5-nano">GPT-5 nano</option>
+              <option value="gpt-4.1">GPT-4.1</option>
+              <option value="gpt-4.1-mini">GPT-4.1 mini</option>
+              <option value="gpt-4.1-nano">GPT-4.1 nano</option>
+              <option value="gpt-4o">GPT-4o</option>
+              <option value="o4-mini">o4-mini</option>
+              <option value="o3">o3</option>
+              <option value="custom">Custom model ID</option>
+            </select>
+          </label>
+
+          <div class="openAiOption modelActions">
+            <button id="loadOpenAiModelsBtn" type="button" class="tip" data-tip="Uses your OpenAI API key to load the models available on your account.">Load available models</button>
+            <small id="openAiModelStatus">Uses OpenAI's live model list when an API key is provided.</small>
+          </div>
+
+          <label id="customOpenAiModelField" class="openAiOption tip" data-tip="Use this if OpenAI gives you a model ID that is not listed in the dropdown.">
+            Custom OpenAI model ID
+            <input id="customOpenAiModel" autocomplete="off" placeholder="example: gpt-5.2" />
+          </label>
+
+          <label class="ollamaOption tip" data-tip="The local Ollama server URL. This works only when Ollama is running on your computer.">
+            Ollama URL
+            <input id="ollamaUrl" name="ollamaUrl" value="http://localhost:11434" />
+          </label>
+
+          <label class="ollamaOption tip" data-tip="The local Ollama model used for free Hinglish cleanup. Install this model in Ollama before using it.">
+            Ollama model
+            <input id="ollamaModel" name="ollamaModel" value="llama3.2:3b" />
+          </label>
+        </details>
+
+        <button id="submitBtn" type="submit" class="primary tip" data-tip="Uploads the selected file or recording, transcribes it, prepares captions, and generates downloadable SRT subtitles."><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>Generate SRT</button>
+        <p id="status" class="status"></p>
+      </form>
+
+      <section class="panel result">
+        <div class="sectionHeader">
+          <h2><span class="material-symbols-outlined" aria-hidden="true">wysiwyg</span>Output Preview</h2>
+          <div class="outputHeaderActions">
+            <label class="compactOutputControl" for="compactOutputMode">
+              View
+              <select id="compactOutputMode">
+                <option value="both">Transcript + SRT</option>
+                <option value="transcript">Transcript only</option>
+                <option value="srt" selected>SRT</option>
+              </select>
+            </label>
+            <button id="editTranscriptBtn" type="button" class="tip" data-tip="Edit the transcript text, then save it to rebuild the SRT with the same timings." disabled><span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Edit transcript</button>
+            <button id="editSubtitlesBtn" type="button" class="tip" data-tip="Edit the generated SRT subtitles directly before downloading." disabled><span class="material-symbols-outlined" aria-hidden="true">subtitles</span>Edit subtitles</button>
+            <button id="downloadBtn" class="tip" data-tip="Downloads the generated subtitle file for Premiere Pro or any video editor that supports SRT." disabled><span class="material-symbols-outlined" aria-hidden="true">download</span>Download .srt</button>
+          </div>
+        </div>
+        <section id="sourcePreviewPanel" class="sourcePreviewPanel" aria-label="Selected media preview" hidden>
+          <div class="sourcePreviewMedia">
+            <video id="sourcePreviewVideo" controls playsinline hidden></video>
+            <audio id="sourcePreviewAudio" controls hidden></audio>
+            <div id="sourcePreviewEmpty" class="sourcePreviewEmpty">
+              <span class="material-symbols-outlined" aria-hidden="true">movie</span>
+              <strong>No media selected</strong>
+            </div>
+          </div>
+          <div class="sourcePreviewDetails">
+            <span>Source preview</span>
+            <h3 id="sourcePreviewName">Ready for your upload</h3>
+            <p id="sourcePreviewMeta">Choose a video or audio file from the dashboard or editor.</p>
+            <div class="sourcePreviewActions">
+              <button id="sourcePreviewPlayBtn" type="button"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>Play preview</button>
+              <button id="sourcePreviewClearBtn" type="button"><span class="material-symbols-outlined" aria-hidden="true">close</span>Clear file</button>
+            </div>
+          </div>
+        </section>
+        <section class="outputPane outputPaneTranscript" aria-label="Raw transcript">
+          <div class="outputPaneHeader">
+            <h3>Raw Transcript</h3>
+            <button id="deleteTranscriptBtn" type="button" class="outputPaneDelete tip" data-tip="Delete the raw transcript text from this preview." disabled>
+              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+              <span class="deleteText">Delete</span>
+            </button>
+          </div>
+          <textarea id="transcriptText" readonly hidden></textarea>
+          <pre id="transcriptPreview" class="outputPreviewText" data-placeholder="Transcript text will appear here..."></pre>
+        </section>
+        <details id="originalBlock" class="originalBlock" hidden>
+          <summary>Hindi / Hinglish workspace</summary>
+          <label>
+            Original Hindi transcript
+            <textarea id="originalText" readonly></textarea>
+          </label>
+        </details>
+        <section class="outputPane outputPaneSrt" aria-label="Subtitles SRT">
+          <div class="outputPaneHeader">
+            <h3>Subtitles (SRT)</h3>
+            <button id="deleteSrtBtn" type="button" class="outputPaneDelete tip" data-tip="Delete the generated SRT subtitles from this preview." disabled>
+              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+              <span class="deleteText">Delete</span>
+            </button>
+          </div>
+          <textarea id="srtText" readonly hidden></textarea>
+          <pre id="srtPreview" class="outputPreviewText" data-placeholder="SRT subtitles will appear here..."></pre>
+        </section>
+        <div class="llmFixBox">
+          <div>
+            <h2>Fix Hindi to Hinglish</h2>
+            <small>Copies the SRT plus prompt, then opens your chosen LLM.</small>
+          </div>
+          <div class="llmButtons">
+            <button id="fixWithChatGptBtn" type="button" class="tip" data-tip="Copies a prompt with your SRT and opens ChatGPT so you can refine Hindi into Hinglish.">Open ChatGPT</button>
+            <button id="fixWithClaudeBtn" type="button" class="tip" data-tip="Copies a prompt with your SRT and opens Claude so you can refine Hindi into Hinglish.">Open Claude</button>
+          </div>
+          <p id="llmFixStatus" class="status"></p>
+          <div class="systemStatus">
+            <span>System Status</span>
+            <strong><i></i> Ready</strong>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section id="transcriptionHistory" class="historyView appView" hidden>
+      <aside class="historySideNav" aria-label="History sections">
+        <div class="historySideBrand">
+          <img src="app-logo.png?v=20260519-9" alt="" />
+          <div>
+            <strong>Subtitle Studio</strong>
+            <span>Premiere Pro Workflow</span>
+          </div>
+        </div>
+        <button type="button" data-view-button="home"><span class="material-symbols-outlined">home</span>Home</button>
+        <button type="button" data-view-button="dashboard"><span class="material-symbols-outlined">dashboard</span>Dashboard</button>
+        <button type="button" data-view-button="editor"><span class="material-symbols-outlined">edit_note</span>Editor</button>
+        <button type="button" class="active" data-view-button="transcription"><span class="material-symbols-outlined">record_voice_over</span>Transcription</button>
+        <button type="button" data-view-button="voice"><span class="material-symbols-outlined">mic</span>Voice Over</button>
+        <button type="button" data-view-button="tutorial"><span class="material-symbols-outlined">help</span>Help</button>
+        <button type="button" data-view-button="account"><span class="material-symbols-outlined">account_circle</span>Account</button>
+      </aside>
+
+      <section class="historyCanvas">
+        <header class="historyHero">
+          <div>
+            <span>Archive</span>
+            <h2>Transcription History</h2>
+            <p>Review and manage your latest saved transcripts. The app keeps the newest 10 only.</p>
+          </div>
+          <button type="button" class="primary historyPrimaryAction transcriptNewBatchAction" data-view-button="editor"><span class="material-symbols-outlined">add</span>New Batch</button>
+        </header>
+
+        <div class="historyPanel transcriptPanel">
+          <div class="historyTableHead">
+            <span>Source file & preview</span>
+            <span>Metadata</span>
+            <span>Duration</span>
+            <span>Actions</span>
+          </div>
+          <div id="transcriptHistoryList" class="historyList"></div>
+        </div>
+      </section>
+    </section>
+
+    <section id="voiceHistory" class="historyView appView" hidden>
+      <aside class="historySideNav" aria-label="Voice sections">
+        <div class="historySideBrand">
+          <img src="app-logo.png?v=20260519-9" alt="" />
+          <div>
+            <strong>Subtitle Studio</strong>
+            <span>Premiere Pro Workflow</span>
+          </div>
+        </div>
+        <button type="button" data-view-button="home"><span class="material-symbols-outlined">home</span>Home</button>
+        <button type="button" data-view-button="dashboard"><span class="material-symbols-outlined">dashboard</span>Dashboard</button>
+        <button type="button" data-view-button="editor"><span class="material-symbols-outlined">edit_note</span>Editor</button>
+        <button type="button" data-view-button="transcription"><span class="material-symbols-outlined">record_voice_over</span>Transcription</button>
+        <button type="button" class="active" data-view-button="voice"><span class="material-symbols-outlined">mic</span>Voice Over</button>
+        <button type="button" data-view-button="tutorial"><span class="material-symbols-outlined">help</span>Help</button>
+        <button type="button" data-view-button="account"><span class="material-symbols-outlined">account_circle</span>Account</button>
+      </aside>
+
+      <section class="historyCanvas">
+        <header class="historyHero">
+          <div>
+            <span>Studio Library</span>
+            <h2>Voice Over History</h2>
+            <p>Manage and reuse your saved voice recordings. The app keeps the newest 10 only.</p>
+          </div>
+          <button id="newRecordingShortcut" type="button" class="primary historyPrimaryAction newRecordingAction">
+            <span class="recordingDot" aria-hidden="true"></span>
+            <span class="recordingLabel">New Recording</span>
+          </button>
+        </header>
+
+        <div class="historyStats">
+          <article>
+            <span>Total recordings</span>
+            <strong id="voiceHistoryCount">0</strong>
+            <i id="voiceHistoryProgress" aria-hidden="true"></i>
+          </article>
+          <article>
+            <span>Latest clip</span>
+            <strong id="latestVoiceName">No clips yet</strong>
+            <small id="latestVoiceDate">Record from the editor</small>
+          </article>
+          <article>
+            <span>Storage mode</span>
+            <strong>Local</strong>
+            <small>Saved on this device</small>
+          </article>
+        </div>
+
+        <div class="historyPanel voicePanel">
+          <div class="voiceTableHead">
+            <span>Recording name</span>
+            <span>Timestamp</span>
+            <span>Dur</span>
+            <span>Waveform</span>
+            <span>Actions</span>
+          </div>
+          <div id="voiceHistoryList" class="historyList"></div>
+        </div>
+
+        <section class="studioAssistant">
+          <div class="studioImage">
+            <img
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAPWZAr2IyYQ4uGPTcT7kneVCUpok4TPfhYrbjw-019Cb78AtoEbdTOh84XyvNk4J3WI4xkf1MT_uYPR_ku-zM67zXxBfrpRyYodtba975F2SGq9l2lzkL8PLk491H1-SiQCoYvAhsuSiaTf9mX3bCLFxEYaayM36I2DTlEGr9Uji9Yv0tbZHM5XNOnt2opLGBWZkZvSMcXFTU2AjX-SfKK87ZzxMkUNDbrcNMDSL5_YytMkfeFZFm4GZGO6uj6emhIGmjgszMAdTom"
+              alt="Professional recording studio microphone setup"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+            />
+          </div>
+          <div>
+            <h3>Studio Quality Enhancement</h3>
+            <p>Use noise reduction in the editor before transcription to clean steady hum, room noise, and fan sound.</p>
+            <button type="button" data-view-button="editor">Open editor</button>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <section id="accountView" class="accountView appView" hidden>
+      <aside class="historySideNav" aria-label="Account sections">
+        <div class="historySideBrand">
+          <img src="app-logo.png?v=20260519-9" alt="" />
+          <div>
+            <strong>Subtitle Studio</strong>
+            <span>Premiere Pro Workflow</span>
+          </div>
+        </div>
+        <button type="button" data-view-button="home"><span class="material-symbols-outlined">home</span>Home</button>
+        <button type="button" data-view-button="dashboard"><span class="material-symbols-outlined">dashboard</span>Dashboard</button>
+        <button type="button" data-view-button="editor"><span class="material-symbols-outlined">edit_note</span>Editor</button>
+        <button type="button" data-view-button="transcription"><span class="material-symbols-outlined">record_voice_over</span>Transcription</button>
+        <button type="button" data-view-button="voice"><span class="material-symbols-outlined">mic</span>Voice Over</button>
+        <button type="button" data-view-button="tutorial"><span class="material-symbols-outlined">help</span>Help</button>
+        <button type="button" class="active" data-view-button="account"><span class="material-symbols-outlined">account_circle</span>Account</button>
+      </aside>
+
+      <section class="accountCanvas">
+        <header class="accountHero">
+          <div>
+            <span>Studio identity</span>
+            <h2>Account</h2>
+            <p>Manage your studio profile, sign-in access, and saved preferences.</p>
+          </div>
+          <button type="button" class="secondaryIconAction" id="accountOpenSettingsBtn">
+            <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+            <span class="buttonText">Settings</span>
+          </button>
+        </header>
+
+        <div class="accountGrid">
+          <section class="studioCard accountProfileCard signedInOnly">
+            <div class="accountIdentity">
+              <label class="profilePhotoControl" title="Change profile picture">
+                <span id="accountPageAvatar" class="avatarPreview accountPageAvatar">SS</span>
+                <input id="accountPagePictureInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+                <span class="photoBadge material-symbols-outlined" aria-hidden="true">add_a_photo</span>
+              </label>
+              <div>
+                <h2 id="accountPageName">Profile</h2>
+                <p id="accountPageEmail">Signed in account</p>
+                <span id="accountPageProvider" class="providerPill"><span class="material-symbols-outlined" aria-hidden="true">cloud_done</span>Connected</span>
+                <span id="accountPageRole" class="rolePill"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span>User</span>
+              </div>
+            </div>
+
+            <div class="syncStatusRow">
+              <span class="material-symbols-outlined" aria-hidden="true">sync</span>
+              <strong id="accountPageSyncStatus">Profile backup ready</strong>
+              <i id="accountPageSyncDot"></i>
+            </div>
+
+            <div class="accountEditGrid">
+              <label>
+                Name
+                <input id="accountPageNameInput" autocomplete="name" />
+              </label>
+              <label>
+                Email
+                <input id="accountPageEmailInput" type="email" autocomplete="email" />
+              </label>
+            </div>
+
+            <div class="accountActionRow">
+              <button id="accountPageSaveBtn" type="button" class="primary"><span class="material-symbols-outlined" aria-hidden="true">save</span>Save Changes</button>
+              <button id="accountPageRemovePictureBtn" type="button"><span class="material-symbols-outlined" aria-hidden="true">hide_image</span>Remove Photo</button>
+              <button id="accountPageLogoutBtn" type="button"><span class="material-symbols-outlined" aria-hidden="true">logout</span>Sign Out</button>
+              <button id="accountPageDeleteBtn" type="button" class="dangerAccount"><span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>Delete Account</button>
+            </div>
+            <p id="accountPageMessage" class="status"></p>
+          </section>
+
+          <section class="studioCard signedOutOnly">
+            <div class="signedOutHero">
+              <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+              <div>
+                <h2>Studio Access</h2>
+                <p>Sign in to keep your profile, preferences, and workspace access ready across devices.</p>
+              </div>
+            </div>
+            <div class="accessList">
+              <button id="accountPageLoginBtn" type="button"><span class="material-symbols-outlined" aria-hidden="true">mail</span>Login with Email</button>
+              <button id="accountPageSignupBtn" type="button"><span class="material-symbols-outlined" aria-hidden="true">person_add</span>Create Account</button>
+              <button id="accountPageGoogleBtn" type="button" class="googleAccessButton" hidden>Continue with Google</button>
+            </div>
+            <p id="accountPageSignedOutMessage" class="status"></p>
+          </section>
+
+          <section class="studioCard accountPreferenceCard">
+            <div class="studioCardHeader">
+              <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+              <div>
+                <h3>Preferences</h3>
+                <p>Fast access to your current workspace defaults.</p>
+              </div>
+            </div>
+            <div class="preferenceRows preferenceEditorRows">
+              <label class="preferenceEditRow">
+                <span class="material-symbols-outlined" aria-hidden="true">contrast</span>
+                <strong>Interface Theme</strong>
+                <select id="accountThemeSelect">
+                  <option value="dark">Cinematic dark</option>
+                  <option value="light">Light review</option>
+                </select>
+              </label>
+              <label class="preferenceEditRow">
+                <span class="material-symbols-outlined" aria-hidden="true">language</span>
+                <strong>Default Transcription</strong>
+                <select id="accountLanguageSelect">
+                  <option value="">Auto detect</option>
+                  <option value="en">English</option>
+                  <option value="hi">Hindi</option>
+                </select>
+              </label>
+              <div class="preferenceEditRow">
+                <span class="material-symbols-outlined" aria-hidden="true">history</span>
+                <strong>Saved Transcripts</strong>
+                <div class="preferenceActions">
+                  <button type="button" data-view-button="transcription">Open</button>
+                  <button id="accountClearHistoryBtn" type="button">Clear</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="studioCard storageCard">
+            <div class="studioCardHeader">
+              <span class="material-symbols-outlined" aria-hidden="true">database</span>
+              <div>
+                <h3>Account Backup</h3>
+                <p id="accountStorageProvider">Saved workspace status will appear here.</p>
+              </div>
+              <span id="accountStorageBadge" class="activeBadge">Active</span>
+            </div>
+            <div class="storageMeter">
+              <span></span>
+            </div>
+            <small>Keeps your profile preferences ready. Larger media files still stay local during transcription.</small>
+          </section>
+        </div>
+      </section>
+    </section>
+
+    <section id="tutorialView" class="historyView tutorialView appView" hidden>
+      <aside class="historySideNav" aria-label="Help sections">
+        <div class="historySideBrand">
+          <img src="app-logo.png?v=20260519-9" alt="" />
+          <div>
+            <strong>Subtitle Studio</strong>
+            <small>Premiere Pro Workflow</small>
+          </div>
+        </div>
+        <button type="button" data-view-button="home"><span class="material-symbols-outlined">home</span>Home</button>
+        <button type="button" data-view-button="dashboard"><span class="material-symbols-outlined">dashboard</span>Dashboard</button>
+        <button type="button" data-view-button="editor"><span class="material-symbols-outlined">edit_note</span>Editor</button>
+        <button type="button" data-view-button="transcription"><span class="material-symbols-outlined">record_voice_over</span>Transcription</button>
+        <button type="button" data-view-button="voice"><span class="material-symbols-outlined">mic</span>Voice Over</button>
+        <button type="button" class="active" data-view-button="tutorial"><span class="material-symbols-outlined">help</span>Help</button>
+        <button type="button" data-view-button="account"><span class="material-symbols-outlined">account_circle</span>Account</button>
+      </aside>
+
+      <section class="historyCanvas tutorialCanvas">
+        <header class="tutorialHero">
+          <div class="tutorialHeroCopy">
+            <span class="tutorialBadge"><i></i> Beginner friendly</span>
+            <h2>How to use Subtitle Studio</h2>
+            <p>Turn audio or video into clean SRT subtitles, readable reel captions, and natural Hinglish captions for editing in Premiere Pro.</p>
+            <div class="tutorialHeroActions">
+              <button type="button" class="primary" data-view-button="editor"><span class="material-symbols-outlined" aria-hidden="true">edit_square</span>Open editor</button>
+              <a href="https://www.instagram.com/reel/DYl2TYHC34o/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true">play_circle</span>Watch Instagram tutorial</a>
+            </div>
+          </div>
+          <a class="tutorialReelCard" href="https://www.instagram.com/reel/DYl2TYHC34o/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==" target="_blank" rel="noopener noreferrer" aria-label="Open Instagram tutorial reel">
+            <div class="tutorialReelVisual" aria-hidden="true">
+              <img src="tutorial-reel-thumbnail.jpg?v=20260521-1" alt="" loading="lazy" />
+              <span class="material-symbols-outlined">play_arrow</span>
+              <strong>Workflow reel</strong>
+              <small>Short visual guide</small>
+            </div>
+            <div class="tutorialReelFooter">
+              <span>Open reel</span>
+              <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+            </div>
+          </a>
+        </header>
+
+        <section class="tutorialGrid">
+          <article class="tutorialStepsCard">
+            <div class="tutorialSectionHeader">
+              <span class="material-symbols-outlined" aria-hidden="true">route</span>
+              <div>
+                <h3>Workflow Breakdown</h3>
+                <p>Follow these steps whenever you start a new subtitle file.</p>
+              </div>
+            </div>
+            <ol class="tutorialSteps">
+              <li><span class="material-symbols-outlined" aria-hidden="true">key</span><div><strong>Add an API key</strong><p>Use the free app key for now, or switch to your own AssemblyAI key if you want billing under your account.</p></div></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">upload</span><div><strong>Upload audio or video</strong><p>Drop in an audio file or a video file. Video audio extracts automatically before transcription.</p></div></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">graphic_eq</span><div><strong>Clean noisy audio</strong><p>Turn on background-noise reduction when the clip has fan sound, room hum, hiss, or steady background noise.</p></div></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">mic</span><div><strong>Record a voice note</strong><p>Use the voice recorder when you want to transcribe a fresh take without uploading a file.</p></div></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">closed_caption</span><div><strong>Choose caption style</strong><p>Smart readable captions keep subtitles short and adjust the word count around sentence breaks.</p></div></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span><div><strong>Generate and download</strong><p>Create the transcript and SRT, review the output, then download the .srt file for Premiere Pro.</p></div></li>
+            </ol>
+          </article>
+
+          <aside class="tutorialTips">
+            <article>
+              <span class="material-symbols-outlined" aria-hidden="true">tips_and_updates</span>
+              <h3>Best settings for reels</h3>
+              <p>Use smart readable captions, keep the cap around 3 to 4 words, and turn on word timestamps for tighter subtitle timing.</p>
+            </article>
+            <article>
+              <span class="material-symbols-outlined" aria-hidden="true">translate</span>
+              <h3>Hinglish subtitles</h3>
+              <p>Generate Hindi SRT first, then use the Hinglish tools when you want natural Romanized Hindi captions.</p>
+            </article>
+            <article>
+              <span class="material-symbols-outlined" aria-hidden="true">download</span>
+              <h3>Premiere Pro import</h3>
+              <p>Download the SRT and import it in Premiere Pro through captions/subtitles to keep timing editable.</p>
+            </article>
+          </aside>
+        </section>
+
+        <section class="tutorialFaq">
+          <div class="tutorialSectionHeader">
+            <span class="material-symbols-outlined" aria-hidden="true">help</span>
+            <div>
+              <h3>Quick fixes</h3>
+              <p>Common issues you might see while making subtitles.</p>
+            </div>
+          </div>
+          <details><summary>Why is transcription taking time?</summary><p>Large video files take longer because audio is extracted, uploaded, transcribed, and then converted into subtitle blocks.</p></details>
+          <details><summary>Why do I need word timestamps?</summary><p>Word timestamps help make short reel-style captions and tighter subtitle timing.</p></details>
+          <details><summary>What should I do if Hinglish is not perfect?</summary><p>Use the Hindi output as the base, open the Hinglish helper, and paste back the corrected SRT when needed.</p></details>
+        </section>
+      </section>
+    </section>
+
+    <footer class="siteFeedbackFooter" aria-label="Feedback and bug reports">
+      <div>
+        <span class="footerKicker">Help improve Subtitle Studio</span>
+        <strong>Tell us what felt good or what broke.</strong>
+      </div>
+      <div class="footerFeedbackActions">
+        <button id="footerFeedbackBtn" type="button">
+          <span class="material-symbols-outlined" aria-hidden="true">reviews</span>
+          Give feedback
+        </button>
+        <button id="footerBugBtn" type="button">
+          <span class="material-symbols-outlined" aria-hidden="true">bug_report</span>
+          Report a bug
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <button id="mobileSubmitBtn" class="mobileSubmitButton primary" type="submit" form="transcribeForm">
+    <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+    Generate SRT
+  </button>
+  <div id="mobileStatusToast" class="mobileStatusToast" role="status" aria-live="polite" hidden>
+    <span class="material-symbols-outlined" aria-hidden="true">hourglass_empty</span>
+    <strong></strong>
+  </div>
+
+  <nav class="mobileBottomNav" aria-label="Mobile sections">
+    <button type="button" class="active" data-view-button="home"><span class="material-symbols-outlined" aria-hidden="true">home</span><small>Home</small></button>
+    <button type="button" data-view-button="dashboard"><span class="material-symbols-outlined" aria-hidden="true">dashboard</span><small>Dash</small></button>
+    <button type="button" data-view-button="editor"><span class="material-symbols-outlined" aria-hidden="true">edit_square</span><small>Edit</small></button>
+    <button type="button" data-view-button="transcription"><span class="material-symbols-outlined" aria-hidden="true">closed_caption</span><small>Transcribe</small></button>
+    <button type="button" data-view-button="voice"><span class="material-symbols-outlined" aria-hidden="true">mic_none</span><small>Voice</small></button>
+    <button type="button" data-view-button="tutorial"><span class="material-symbols-outlined" aria-hidden="true">help</span><small>Help</small></button>
+    <button type="button" data-view-button="account"><span class="material-symbols-outlined" aria-hidden="true">account_circle</span><small>Account</small></button>
+  </nav>
+
+  <dialog id="authDialog" class="authDialog">
+    <form method="dialog" class="authPanel">
+      <div class="sectionHeader">
+        <h2>Account</h2>
+        <button id="closeAuthBtn" class="closeDialogBtn" type="button" aria-label="Close">x</button>
+      </div>
+
+      <div class="authTabs">
+        <button id="loginTab" type="button" class="active">Login</button>
+        <button id="signupTab" type="button">Create account</button>
+      </div>
+
+      <label id="nameField" hidden>
+        Name
+        <input id="authName" autocomplete="name" />
+      </label>
+
+      <label>
+        Email
+        <input id="authEmail" type="email" autocomplete="email" />
+      </label>
+
+      <label>
+        Password
+        <input id="authPassword" type="password" autocomplete="current-password" />
+      </label>
+
+      <button id="submitAuthBtn" type="button" class="primary">Login</button>
+      <button id="googleLoginBtn" type="button" class="googleBtn" hidden>Continue with Google</button>
+      <p id="authMessage" class="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="accountDialog" class="authDialog">
+    <form method="dialog" class="authPanel">
+      <div class="sectionHeader">
+        <h2>Your account</h2>
+        <button id="closeAccountBtn" class="closeDialogBtn" type="button" aria-label="Close">x</button>
+      </div>
+
+      <section class="settingsSection accountProfileSection">
+        <div class="sectionHeader">
+          <div>
+            <h2 id="accountName">Profile</h2>
+            <small id="accountProvider">Signed in account</small>
+          </div>
+          <div id="avatarPreview" class="avatarPreview">SS</div>
+        </div>
+        <label>
+          Profile picture
+          <input id="profilePictureInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+        </label>
+        <button id="removeProfilePictureBtn" type="button">Remove profile picture</button>
+      </section>
+
+      <section class="settingsSection">
+        <label>
+          Name
+          <input id="accountNameInput" autocomplete="name" />
+        </label>
+
+        <label>
+          Email
+          <input id="accountEmailInput" type="email" autocomplete="email" />
+        </label>
+
+        <button id="saveAccountBtn" type="button" class="primary">Save account</button>
+      </section>
+
+      <button id="logoutBtn" type="button">Log out</button>
+      <button id="deleteAccountBtn" type="button" class="dangerAccount">Delete account</button>
+      <p id="accountMessage" class="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="transcriptEditDialog" class="authDialog transcriptEditDialog">
+    <form method="dialog" class="authPanel transcriptEditPanel">
+      <div class="sectionHeader">
+        <div>
+          <span class="dialogEyebrow">Transcript editor</span>
+          <h2>Edit transcript</h2>
+        </div>
+        <button id="closeTranscriptEditBtn" class="closeDialogBtn" type="button" aria-label="Close">x</button>
+      </div>
+      <label>
+        Transcript text
+        <textarea id="transcriptEditText" spellcheck="true" placeholder="Edit transcript text here..."></textarea>
+      </label>
+      <small>The output preview stays unchanged until you save. Saving rebuilds SRT dialogue lines while keeping the existing timings.</small>
+      <div class="dialogActionRow">
+        <button id="cancelTranscriptEditBtn" type="button">Cancel</button>
+        <button id="saveTranscriptDialogBtn" type="button" class="primary"><span class="material-symbols-outlined" aria-hidden="true">save</span>Save transcript</button>
+      </div>
+      <p id="transcriptEditMessage" class="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="subtitleEditDialog" class="authDialog transcriptEditDialog">
+    <form method="dialog" class="authPanel transcriptEditPanel">
+      <div class="authHeader">
+        <div>
+          <span class="dialogEyebrow">Subtitle editor</span>
+          <h2>Edit SRT subtitles</h2>
+        </div>
+        <button id="closeSubtitleEditBtn" type="button" class="iconButton" aria-label="Close subtitle editor">x</button>
+      </div>
+      <label>
+        Subtitle SRT
+        <textarea id="subtitleEditText" spellcheck="true" placeholder="Edit SRT subtitles here..."></textarea>
+      </label>
+      <small>Edit captions, line breaks, numbering, or timings directly. Download will use this saved SRT.</small>
+      <div class="dialogActionRow">
+        <button id="cancelSubtitleEditBtn" type="button">Cancel</button>
+        <button id="saveSubtitleDialogBtn" type="button" class="primary"><span class="material-symbols-outlined" aria-hidden="true">save</span>Save subtitles</button>
+      </div>
+      <p id="subtitleEditMessage" class="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="authDialog settingsStudioDialog">
+    <form method="dialog" class="authPanel settingsStudioPanel">
+      <div class="sectionHeader">
+        <div>
+          <span class="dialogEyebrow">Studio control</span>
+          <h2>Settings</h2>
+        </div>
+        <button id="closeSettingsBtn" class="closeDialogBtn" type="button" aria-label="Close">x</button>
+      </div>
+
+      <div class="settingsCardGrid">
+        <section class="settingsStudioCard">
+          <h3><span class="material-symbols-outlined" aria-hidden="true">palette</span>Appearance</h3>
+          <label>
+            Interface theme
+            <select id="themeSelect">
+              <option value="dark">Cinematic dark mode</option>
+              <option value="light">Light review mode</option>
+            </select>
+          </label>
+          <small>Light mode follows the professional review system from the Stitch design file.</small>
+        </section>
+
+        <section class="settingsStudioCard">
+          <h3><span class="material-symbols-outlined" aria-hidden="true">key</span>API keys</h3>
+          <label>
+            AssemblyAI mode
+            <select id="settingsApiKeyMode">
+              <option value="app">App managed - free for now</option>
+              <option value="user">Custom paid key</option>
+            </select>
+          </label>
+          <label>
+            Saved AssemblyAI key
+            <input id="settingsAssemblyKey" type="password" autocomplete="off" placeholder="Paste AssemblyAI key" />
+          </label>
+          <label class="check">
+            <input id="rememberApiKeys" type="checkbox" />
+            Remember API keys on this device
+          </label>
+          <small>App managed keys are shared across Subtitle Studio users. Custom keys use your own provider billing.</small>
+        </section>
+
+        <section class="settingsStudioCard">
+          <h3><span class="material-symbols-outlined" aria-hidden="true">translate</span>Hinglish config <span class="betaBadge">Beta</span></h3>
+          <label>
+            Saved OpenAI key
+            <input id="settingsOpenAiKey" type="password" autocomplete="off" placeholder="Paste OpenAI key" />
+          </label>
+          <small>Used only when Hinglish settings in the editor are set to OpenAI API.</small>
+        </section>
+
+        <section class="settingsStudioCard">
+          <h3><span class="material-symbols-outlined" aria-hidden="true">closed_caption</span>Captions</h3>
+          <div class="settingsInfoRows">
+            <p><strong>Default style</strong><span>Cinematic readable</span></p>
+            <p><strong>Smart cap</strong><span>1-5 words</span></p>
+            <p><strong>Fixed cap</strong><span>2-20 words</span></p>
+          </div>
+        </section>
+
+        <section class="settingsStudioCard">
+          <h3><span class="material-symbols-outlined" aria-hidden="true">database</span>Account backup</h3>
+          <div class="settingsStorageStatus">
+            <strong id="settingsStorageStatus">Checking backup...</strong>
+            <span id="settingsSyncProvider">Checking sign-in backup</span>
+          </div>
+          <div class="storageMeter"><span></span></div>
+          <small>Keeps sign-in and profile details available when you return.</small>
+        </section>
+
+        <section class="settingsStudioCard">
+          <h3><span class="material-symbols-outlined" aria-hidden="true">lock</span>Privacy & policy</h3>
+          <button id="clearSavedKeysBtn" type="button" class="dangerLite"><span class="material-symbols-outlined" aria-hidden="true">delete</span>Clear local API keys</button>
+          <small>Clears remembered keys from this browser only.</small>
+        </section>
+      </div>
+
+      <div class="settingsActionBar">
+        <button id="saveSettingsBtn" type="button" class="primary"><span class="material-symbols-outlined" aria-hidden="true">save</span>Save settings</button>
+      </div>
+      <p id="settingsMessage" class="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="promptDialog" class="authDialog promptDialog">
+    <form method="dialog" class="authPanel">
+      <div class="sectionHeader">
+        <h2>Paste into LLM</h2>
+        <button id="closePromptBtn" class="closeDialogBtn" type="button" aria-label="Close">x</button>
+      </div>
+      <p class="mutedText">Clipboard access was blocked. Select the prompt below, copy it, then paste it into the LLM tab.</p>
+      <textarea id="llmPromptText" readonly></textarea>
+      <button id="selectPromptBtn" type="button" class="primary">Select prompt</button>
+    </form>
+  </dialog>
+
+  <dialog id="hinglishPasteDialog" class="authDialog hinglishPasteDialog">
+    <form method="dialog" class="authPanel hinglishPastePanel">
+      <div class="sectionHeader">
+        <div>
+          <span class="dialogEyebrow">Hinglish cleanup</span>
+          <h2>Paste corrected SRT</h2>
+        </div>
+        <button id="closeHinglishPasteBtn" class="closeDialogBtn" type="button" aria-label="Close">x</button>
+      </div>
+      <div id="hinglishPasteBox" class="hinglishPasteBox">
+        <label>
+          Paste Hinglish SRT from ChatGPT or Claude
+          <textarea id="hinglishPasteText" placeholder="Paste only the corrected .srt output here..."></textarea>
+        </label>
+        <div class="hinglishPasteActions">
+          <button id="applyHinglishPasteBtn" type="button" class="primary"><span class="material-symbols-outlined" aria-hidden="true">done</span>Use Hinglish SRT</button>
+          <button id="clearHinglishPasteBtn" type="button">Clear</button>
+        </div>
+        <small>This updates the subtitle output for download without moving the transcript or SRT preview.</small>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="feedbackDialog" class="authDialog feedbackDialog">
+    <form method="dialog" class="authPanel feedbackPanel">
+      <div class="sectionHeader">
+        <div>
+          <span class="dialogEyebrow">Subtitle Studio</span>
+          <h2 id="feedbackTitle">Give feedback</h2>
+        </div>
+        <button id="closeFeedbackBtn" class="closeDialogBtn" type="button" aria-label="Close feedback">x</button>
+      </div>
+
+      <div class="feedbackTabs" role="tablist" aria-label="Feedback type">
+        <button id="feedbackTabBtn" type="button" class="active" data-feedback-type="feedback">Feedback</button>
+        <button id="bugTabBtn" type="button" data-feedback-type="bug">Report bug</button>
+      </div>
+
+      <p id="feedbackPrompt" class="mutedText">How was your SRT export? What should be better?</p>
+
+      <label>
+        Your message
+        <textarea id="feedbackText" placeholder="Write the issue, idea, or what happened..."></textarea>
+      </label>
+
+      <label>
+        Email optional
+        <input id="feedbackEmail" type="email" autocomplete="email" placeholder="Only if you want a reply" />
+      </label>
+
+      <div class="dialogActionRow">
+        <button id="skipFeedbackBtn" type="button">Close</button>
+        <button id="sendFeedbackBtn" type="button" class="primary">
+          <span class="material-symbols-outlined" aria-hidden="true">send</span>
+          Send
+        </button>
+      </div>
+      <p id="feedbackMessage" class="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="apiKeyGuideDialog" class="authDialog guideDialog">
+    <form method="dialog" class="authPanel">
+      <div class="sectionHeader">
+        <h2>Make AssemblyAI key</h2>
+        <button id="closeApiKeyGuideBtn" class="closeDialogBtn" type="button" aria-label="Close">x</button>
+      </div>
+      <ol class="guideSteps">
+        <li>Sign up or log in to AssemblyAI.</li>
+        <li>Open your Dashboard, then go to API Keys.</li>
+        <li>Click Create New API Key.</li>
+        <li>Enter a descriptive key name, then click Create.</li>
+        <li>Paste it into the AssemblyAI API key box here.</li>
+      </ol>
+      <a class="primary guideLink" href="https://www.assemblyai.com/dashboard/signup" target="_blank" rel="noopener noreferrer">Create key on AssemblyAI</a>
+      <a class="docLink" href="https://www.assemblyai.com/docs/account-management#create-a-new-api-key" target="_blank" rel="noopener noreferrer">Open official API key guide</a>
+    </form>
+  </dialog>
+
+  <script src="app.js?v=20260528-1"></script>
+</body>
+</html>
